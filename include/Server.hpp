@@ -9,6 +9,7 @@
 #include "ClientService.hpp"
 #include "BufferingService.hpp"
 #include "EventHandler.hpp"
+#include "ChannelService.hpp"
 
 class Socket; // forward declaration
 
@@ -30,8 +31,7 @@ class Server
         ClientService               clientService;
         BufferingService            bufferingService;
         EventHandler                eventHandler;
-        //ChannelService              channelService;
-        //MembershipService           membershipService;
+        ChannelService              channelService;
         Server(const Server&);
         Server& operator=(const Server&);
         void    initServer(void);

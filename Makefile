@@ -32,7 +32,10 @@ HPP =	include/main.hpp \
 		include/Client.hpp \
 		include/ClientService.hpp \
 		include/BufferingService.hpp \
-		include/EventHandler.hpp
+		include/EventHandler.hpp \
+		include/Channel.hpp \
+		include/ChannelService.hpp \
+
 
 
 MAIN =	srcs/main.cpp \
@@ -51,7 +54,9 @@ MAIN =	srcs/main.cpp \
 		srcs/Client.cpp \
 		srcs/ClientService.cpp \
 		srcs/BufferingService.cpp \
-		srcs/EventHandler.cpp 
+		srcs/EventHandler.cpp \
+		srcs/Channel.cpp \
+		srcs/ChannelService.cpp 
 
 SRCS = $(MAIN)
 
