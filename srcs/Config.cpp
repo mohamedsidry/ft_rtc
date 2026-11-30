@@ -1,8 +1,5 @@
 #include "Config.hpp"
 
-// LOG LEVEL 
-const enum Level Config::LOG_LEVEL = INFO;
-
 
 // LOG COLORS 
 const std::string Config::C_BLACK = "\033[1;30m";

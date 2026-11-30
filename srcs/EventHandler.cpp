@@ -8,7 +8,7 @@
 #include "Logger.hpp"
 #include "Exception.hpp"
 #include "Pollfd.hpp"
-
+#include "Config.hpp"
 
 
 EventHandler::EventHandler(PollfdManager& pfdm, ClientService& cls, ConnectionService& cos, BufferingService& bs):
@@ -137,7 +137,7 @@ void EventHandler::disconnectHandler(std::size_t cfd)
 
 void EventHandler::readHandler(std::size_t cfd)
 {
-    char buffer[1024];
+    char buffer[Config::BUFFER_DEFAULT_SIZE];
     ssize_t bytes = recv(cfd, buffer, sizeof(buffer) - 1, 0);
 
     if (bytes == 0)
