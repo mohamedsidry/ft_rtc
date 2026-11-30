@@ -1,6 +1,6 @@
 #include <cstdlib>
 #include "Server.hpp"
-#include "ServerException.hpp"
+#include "Exception.hpp"
 #include "SignalHandler.hpp"
 #include "Logger.hpp"
 
@@ -35,7 +35,7 @@ int main(int argc, char **argv)
         server.listen(port);
         Logger::getInstance().echo("SERVER IS SHUTTING DOWN ...");
     }
-    catch (const ServerException& e)
+    catch (const Exception& e)
     {
         Logger::getInstance().error(e.what());
     }

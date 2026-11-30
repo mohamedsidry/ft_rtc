@@ -1,6 +1,5 @@
 
 #include "Socket.hpp"
-#include "ServerException.hpp"
 #include <unistd.h>
 Socket::Socket(int fd):
 sockfd(fd)

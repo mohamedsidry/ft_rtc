@@ -6,7 +6,7 @@
 #include "SignalHandler.hpp"
 #include "Connection.hpp"
 #include "Logger.hpp"
-#include "ServerException.hpp"
+#include "Exception.hpp"
 #include "Pollfd.hpp"
 
 
@@ -38,7 +38,7 @@ void EventHandler::eventListenerLoop(std::size_t sfd)
             if (errno == EINTR)
                 continue;
             else
-                throw ServerException(std::string("poll: ") + strerror(errno));
+                throw Exception(std::string("poll: ") + strerror(errno));
         }
         for (size_t i = 0; i < size; i++)
         {

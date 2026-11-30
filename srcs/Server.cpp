@@ -6,7 +6,7 @@
 #include "Utils.hpp"
 #include "Validator.hpp"
 #include "Socket.hpp"
-#include "ServerException.hpp"
+#include "Exception.hpp"
 #include "Logger.hpp"
 
 Server::Server(const std::string& pass):
@@ -54,13 +54,13 @@ void Server::initServer(void)
 {
     serverSocket =  new Socket(socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0));
     if (serverSocket->getFD() < 0)
-        throw ServerException(std::string("socket: ") + strerror(errno));
+        throw Exception(std::string("socket: ") + strerror(errno));
     Logger::getInstance().debug("{server} : socket created successfuly.");
     int opt = 1;
     if(setsockopt(serverSocket->getFD(), SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
     {
         serverSocket->closeSocket();
-        throw ServerException(std::string("setsockopt: ") + strerror(errno));
+        throw Exception(std::string("setsockopt: ") + strerror(errno));
     }
     Logger::getInstance().debug("{server} : setsockoption reuse address successfuly.");
     struct sockaddr_in addr;
@@ -71,13 +71,13 @@ void Server::initServer(void)
     if (bind(serverSocket->getFD(), (struct sockaddr*)&addr, sizeof(addr)) < 0)
     {
         serverSocket->closeSocket();
-        throw ServerException(std::string("bind: ") + strerror(errno));
+        throw Exception(std::string("bind: ") + strerror(errno));
     }
     Logger::getInstance().debug("{server} : socket binding successfuly.");
     if(::listen(serverSocket->getFD(), SOMAXCONN) < 0)
     {
         serverSocket->closeSocket();
-        throw ServerException(std::string("listen: ") + strerror(errno));
+        throw Exception(std::string("listen: ") + strerror(errno));
     }
     pollfdManager.addToWatchList(serverSocket->getFD());
     status = LISTENING;

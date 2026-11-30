@@ -30,8 +30,8 @@ class Server
         ClientService               clientService;
         BufferingService            bufferingService;
         EventHandler                eventHandler;
-        //ChannelService              ChannelService;
-        //MembershipService              membershipService;
+        //ChannelService              channelService;
+        //MembershipService           membershipService;
         Server(const Server&);
         Server& operator=(const Server&);
         void    initServer(void);

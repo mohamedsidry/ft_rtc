@@ -19,7 +19,7 @@ BUILD_DIR = build
 HPP =	include/main.hpp \
 		include/Utils.hpp \
 		include/SignalHandler.hpp \
-		include/ServerException.hpp \
+		include/Exception.hpp \
 		include/Server.hpp \
 		include/Validator.hpp \
 		include/Socket.hpp \
@@ -37,7 +37,7 @@ HPP =	include/main.hpp \
 MAIN =	srcs/main.cpp \
 		srcs/Utils.cpp \
 		srcs/SignalHandler.cpp \
-		srcs/ServerException.cpp \
+		srcs/Exception.cpp \
 		srcs/Server.cpp \
 		srcs/Validator.cpp \
 		srcs/Socket.cpp \
