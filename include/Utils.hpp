@@ -11,6 +11,8 @@ class Utils
         static bool isWithinPortRange(const std::string& str, std::size_t  max);
         static int  atoi(const std::string& number);
         static std::string  itoa(int number);
+        static bool hasWhiteSpace(const std::string& str);
+
 };
 
 

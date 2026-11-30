@@ -57,3 +57,12 @@ std::string Utils::itoa(int n)
     return sign ? s_num.insert(0, 1, '-') : s_num;
 }
 
+
+bool Utils::hasWhiteSpace(const std::string& str)
+{
+    for (size_t i = 0; i < str.size(); i++)
+        if (std::isspace(static_cast<unsigned char>(str[i])))
+            return true;
+    return false;
+}
+
