@@ -24,10 +24,7 @@ eventHandler(pollfdManager, clientService, connectionService, bufferingService)
 Server::~Server()
 {
     if (serverSocket)
-    {
-        serverSocket->closeSocket();
         delete serverSocket;
-    }
 }
 
 
