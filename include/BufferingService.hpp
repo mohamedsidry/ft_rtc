@@ -14,7 +14,6 @@ class BufferingService
         BufferingService(const BufferingService&);
         BufferingService& operator=(const BufferingService&);
     public:
-        static const std::string FRAME_DELIMITER ; 
         BufferingService();
         ~BufferingService();
         void    pull(std::size_t, const std::string& data);

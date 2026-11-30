@@ -1,8 +1,8 @@
 #include <algorithm>
 #include "BufferingService.hpp"
+#include "Config.hpp"
 
 
-const std::string BufferingService::FRAME_DELIMITER = "\r\n";
 
 BufferingService::BufferingService()
 {}
@@ -49,7 +49,7 @@ bool BufferingService::hasFrame(std::size_t id) const
     std::map<std::size_t, std::string>::const_iterator it = inbuffs.find(id);
     if (it == inbuffs.end())
         return false;
-    return (it->second.find(FRAME_DELIMITER) != std::string::npos);
+    return (it->second.find(Config::FRAME_DELIMITER) != std::string::npos);
 }
 
 
@@ -58,7 +58,7 @@ std::string BufferingService::getNextRFrame(std::size_t id)
     std::map<std::size_t, std::string>::iterator it = inbuffs.find(id);
     if (it == inbuffs.end())
         return "";
-    std::size_t offset = it->second.find(FRAME_DELIMITER);
+    std::size_t offset = it->second.find(Config::FRAME_DELIMITER);
     std::string frame = it->second.substr(0, offset);
     it->second = it->second.substr(offset + 1);
     return frame;

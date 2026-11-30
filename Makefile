@@ -17,6 +17,7 @@ RESET = \033[0m
 # SOURCES
 BUILD_DIR = build
 HPP =	include/main.hpp \
+		include/Config.hpp \
 		include/Utils.hpp \
 		include/SignalHandler.hpp \
 		include/Exception.hpp \
@@ -35,6 +36,7 @@ HPP =	include/main.hpp \
 
 
 MAIN =	srcs/main.cpp \
+		srcs/Config.cpp \
 		srcs/Utils.cpp \
 		srcs/SignalHandler.cpp \
 		srcs/Exception.cpp \

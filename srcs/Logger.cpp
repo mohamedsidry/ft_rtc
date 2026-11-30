@@ -1,5 +1,6 @@
-#include "Logger.hpp"
 #include <iostream>
+#include "Logger.hpp"
+#include "Config.hpp"
 
 
 
@@ -20,15 +21,15 @@ std::string Logger::mapper(Level lvl) const
     switch (lvl)
     {
         case DEBUG:
-            return "\033[1;37mDEBUG\033[0m";
+            return Config::C_BLACK + "DEBUG" + Config::C_RESET;
         case INFO:
-            return "\033[1;34mINFO\033[0m";
+            return Config::C_BLUE + "INFO" + Config::C_RESET;
         case WARN:
-            return "\033[1;33mWARN\033[0m";
+            return Config::C_YELLOW + "WARN" + Config::C_RESET;
         case ERROR:
-            return "\033[1;31mERROR\033[0m";
+            return Config::C_RED + "ERROR" + Config::C_RESET;
         default:
-            return "\033[1;30mUNKNOWN\033[0m";
+            return Config::C_WHITE + "UNKNOWN" + Config::C_RESET;
     }
 }
 
@@ -38,7 +39,7 @@ void Logger::log(Level lvl, const std::string& message) const
 {
 
     std::ostream& os = lvl >= WARN ? std::cerr : std::cout;
-    if (lvl < LOG_LEVEL)
+    if (lvl < Config::LOG_LEVEL)
         return;
     os << "[" << mapper(lvl) << "] : " << message << std::endl;
 }
@@ -70,6 +71,6 @@ void Logger::error(const std::string& message) const
 
 void Logger::echo(const std::string& feedback) const
 {
-    std::cout << "\033[1;32m[ECHO] : " << feedback << "\033[0m" << std::endl;
+    std::cout << Config::C_GREEN <<"[ECHO] : " << feedback << Config::C_RESET << std::endl;
 }
 

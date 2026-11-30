@@ -1,19 +1,11 @@
 #ifndef LOGGER_HPP
 #define LOGGER_HPP
 #include <string>
-
-enum Level
-{
-    DEBUG,
-    INFO,
-    WARN,
-    ERROR
-};
+#include "Config.hpp"
 
 class Logger
 {
     private:
-        static const Level LOG_LEVEL = DEBUG;
         Logger();
         ~Logger();
         Logger(const Logger&);
