@@ -14,7 +14,7 @@ status(IDLE),
 password(pass),
 port(0),
 serverSocket(NULL),
-eventHandler(pollfdManager, clientService, connectionService, bufferingService)
+eventHandler(pollfdManager, clientService, connectionService, bufferingService, channelService)
 {
     //NOTE :channels, membership services and password should go to event handler .
     Validator::validatePassword(password);

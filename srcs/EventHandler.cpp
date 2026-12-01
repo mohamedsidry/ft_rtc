@@ -11,11 +11,12 @@
 #include "Config.hpp"
 
 
-EventHandler::EventHandler(PollfdManager& pfdm, ClientService& cls, ConnectionService& cos, BufferingService& bs):
+EventHandler::EventHandler(PollfdManager& pfdm, ClientService& cls, ConnectionService& cos, BufferingService& bus, ChannelService& cas):
 pollfdManager(pfdm),
 clientService(cls),
 connectionService(cos),
-bufferingService(bs)
+bufferingService(bus),
+channelService(cas)
 {}
 
 
