@@ -87,7 +87,7 @@ void EventHandler::connectHandler(std::size_t sfd)
 
         if(connection.acceptConnection() == false)
         {
-            if (errno == EAGAIN && errno == EWOULDBLOCK)
+            if (errno == EAGAIN || errno == EWOULDBLOCK)
                 Logger::getInstance().debug("{connection} : all clients to connection established .");
             else
                 Logger::getInstance().warn("{connection} : Failed to establish new connection :" + std::string(strerror(errno)));
