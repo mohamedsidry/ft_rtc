@@ -13,7 +13,7 @@ BufferingService::~BufferingService()
 
 
 
-void BufferingService::pull(std::size_t id, const std::string& data)
+void BufferingService::cachRecv(std::size_t id, const std::string& data)
 {
     std::map<std::size_t, std::string>::iterator it = inbuffs.find(id);
 
@@ -23,7 +23,7 @@ void BufferingService::pull(std::size_t id, const std::string& data)
         inbuffs[id] += data;
 }
 
-void BufferingService::push(std::size_t id, const std::string& data)
+void BufferingService::cachSend(std::size_t id, const std::string& data)
 {
     std::map<std::size_t, std::string>::iterator it = outbuffs.find(id);
 
@@ -33,13 +33,15 @@ void BufferingService::push(std::size_t id, const std::string& data)
         outbuffs[id] += data;
 }
 
-void BufferingService::moveOffset(std::size_t id, std::size_t steps)
+void BufferingService::syncSendOffset(std::size_t id, std::size_t sent)
 {
-    std::map<std::size_t, std::size_t>::iterator it = offsets.find(id);
-    //TODO: this need better improve for now data is remain in buffer even when sent , could be shifted ...
-    if (it == offsets.end())
-        offsets[id] = 0;
-    it->second +=  steps;
+    if (sent == 0)
+        return;
+    std::map<std::size_t, std::string>::iterator it = outbuffs.find(id);
+    if (it == outbuffs.end())
+        return;
+    std::string& toSend = it->second;
+    toSend = toSend.erase(0, sent);
 }
 
 
@@ -73,8 +75,23 @@ bool BufferingService::destroyBuffering(std::size_t id)
     std::map<std::size_t, std::string>::iterator ouit = outbuffs.find(id);
     if (ouit != outbuffs.end())
         outbuffs.erase(ouit);
-    std::map<std::size_t, std::size_t>::iterator ofit = offsets.find(id);
-    if (ofit != offsets.end())
-        offsets.erase(ofit);
     return true;
 }
+
+
+bool BufferingService::isBufferExhausted(std::size_t id) const
+{
+    std::map<std::size_t, std::string>::const_iterator it = inbuffs.find(id);
+    if ( it == inbuffs.end())
+        return false;
+    const std::string& buffer = it->second;
+
+    if (buffer.length() <  Config::BUFFER_CACH_LIMIT)
+        return false;
+
+    std::size_t offset = buffer.find(Config::FRAME_DELIMITER);
+    if (offset == std::string::npos)
+            return true;
+    return offset > Config::BUFFER_CACH_LIMIT - Config::FRAME_DELIMITER.length();
+}
+
