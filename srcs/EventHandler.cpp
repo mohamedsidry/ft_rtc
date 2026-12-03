@@ -138,15 +138,13 @@ void EventHandler::readHandler(std::size_t cfd)
 
 void EventHandler::writeHandler(std::size_t cfd)
 {
-    try
+    if (bufferingService.hasCachToSend(cfd) == true)
     {
-        if (bufferingService.hasCachToSend(cfd) == true)
+        try
         {
             std::size_t sent = MessagingService::getInstance().sendMessage(cfd, bufferingService.pullCach(cfd));
             bufferingService.syncSendOffset(cfd, sent);
-            // CHECK IF STILL NEED TO SEND SOMETHING OR RESET THE EVENT POLLOUT 
         }
+        catch(const Exception& e) {Logger::getInstance().warn(e.whats());}
     }
-    catch(const Exception& e) {Logger::getInstance().warn(e.whats());}
 }
-
