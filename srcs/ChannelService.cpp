@@ -2,6 +2,8 @@
 #include <algorithm>
 #include "ChannelService.hpp"
 #include "Channel.hpp"
+#include "Logger.hpp"
+
 
 // Constructor
 ChannelService::ChannelService() : nextID(1)
@@ -28,6 +30,7 @@ bool ChannelService::addChannel(const std::string& name, std::size_t ownerId)
     channels[nextID] = new Channel(name);
     subscribes[nextID] = std::vector<std::size_t>(1, ownerId);
     moderators[nextID] = std::vector<std::size_t>(1, ownerId);
+    Logger::getInstance().debug("{channel} : created successfuly");
     ++nextID;
     return true;
 }
@@ -38,6 +41,7 @@ bool ChannelService::removeChannel(std::size_t cid)
     std::map<std::size_t, Channel *>::iterator cha = channels.find(cid);
     if (cha == channels.end())
         return false;
+    Logger::getInstance().debug("{channel} : removed successfuly");
     delete cha->second;
     channels.erase(cha);
     subscribes.erase(cid);
@@ -79,7 +83,20 @@ bool ChannelService::subscribe(std::size_t channelID, std::size_t clientID)
     std::vector<std::size_t>& subs = subscribes[channelID];
     if (std::find(subs.begin(), subs.end(), clientID) != subs.end())
         return false;
+    Logger::getInstance().debug("{channel} : subscribed successfuly");
     subs.push_back(clientID);
+    return true;
+}
+
+
+bool ChannelService::unSubscribeAll(std::size_t clientID)
+{
+    std::map<std::size_t, Channel *>::const_iterator it;
+    for (it = channels.begin(); it != channels.end(); it++)
+    {
+        if (isSubscribed(it->first, clientID) == true)
+            unSubscribe(it->first, clientID);
+    }
     return true;
 }
 
@@ -93,6 +110,7 @@ bool ChannelService::unSubscribe(std::size_t channelID, std::size_t clientID)
     std::vector<std::size_t>::iterator target = std::find(subs.begin(), subs.end(), clientID);
     if (target == subs.end())
         return false;
+    Logger::getInstance().debug("{channel} : unsubscribed successfuly");
     subs.erase(target);
     if (subs.empty())
         removeChannel(channelID);
@@ -117,6 +135,7 @@ bool ChannelService::addModerator(std::size_t channelID, std::size_t clientID)
     std::vector<std::size_t>& mods = moderators[channelID];
     if (std::find(mods.begin(), mods.end(), clientID) != mods.end())
         return false;
+    Logger::getInstance().debug("{channel} : moderate successfuly");
     mods.push_back(clientID);
     return true;
 }
@@ -132,6 +151,7 @@ bool ChannelService::removeModerator(std::size_t channelID, std::size_t clientID
         std::find(mods.begin(), mods.end(), clientID);
     if (target == mods.end())
         return false;
+    Logger::getInstance().debug("{channel} : dismoderate successfuly");
     mods.erase(target);
     return true;
 }
@@ -144,6 +164,7 @@ bool ChannelService::invite(std::size_t channelID, std::size_t clientID)
     std::vector<std::size_t>& invites = invitee[channelID];
     if (std::find(invites.begin(), invites.end(), clientID) != invites.end())
         return false;
+    Logger::getInstance().debug("{channel} : invite successfuly");
     invites.push_back(clientID);
     return true;
 }
@@ -159,6 +180,7 @@ bool ChannelService::unInvite(std::size_t channelID, std::size_t clientID)
         std::find(invites.begin(), invites.end(), clientID);
     if (target == invites.end())
         return false;
+    Logger::getInstance().debug("{channel} : unInvite successfuly");
     invites.erase(target);
     return true;
 }

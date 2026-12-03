@@ -4,7 +4,6 @@
 #include <string>
 #include <cstddef>
 
-// values are in .cpp
 
 enum Level
 {
@@ -25,7 +24,7 @@ class Config
         static const enum Level     LOG_LEVEL = DEBUG;
         static const std::string    FRAME_DELIMITER;
         static const std::size_t    MAX_PORT_RANGE = 65535;
-        static const std::size_t    BUFFER_DEFAULT_SIZE = 1024;
+        static const std::size_t    BUFFER_DEFAULT_SIZE = 512;
         static const std::size_t    BUFFER_CACH_LIMIT = 512;
         static const std::size_t    USER_NICKNAME_LIMIT = 9;
         static const std::size_t    CHANNEL_NAME_LIMIT = 128;
@@ -37,6 +36,10 @@ class Config
         static const std::string    C_BLUE;
         static const std::string    C_WHITE;
         static const std::string    C_RESET;
+        static const std::string    BOT_NAME;
+        static const std::string    WELCOME_MESSAGE;
+        static const std::string    GOODBYE_MESSAGE;
+        static const std::string    BUFFER_EXHAUSTED_MESSAGE;
 
 };
 

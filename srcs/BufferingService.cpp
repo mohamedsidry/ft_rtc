@@ -95,3 +95,18 @@ bool BufferingService::isBufferExhausted(std::size_t id) const
     return offset > Config::BUFFER_CACH_LIMIT - Config::FRAME_DELIMITER.length();
 }
 
+
+
+bool BufferingService::hasCachToSend(std::size_t id) const
+{
+    std::map<std::size_t, std::string>::const_iterator it = outbuffs.find(id);
+    if (it == outbuffs.end() || it->second.empty())
+        return false;
+    return true;
+}
+const std::string& BufferingService::pullCach(std::size_t id) const
+{
+    std::map<std::size_t, std::string>::const_iterator it = outbuffs.find(id);
+    return it->second;
+}
+

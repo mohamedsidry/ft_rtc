@@ -31,6 +31,7 @@ class ChannelService
 
         bool subscribe(std::size_t channelID, std::size_t clientID);
         bool unSubscribe(std::size_t channelID, std::size_t clientID);
+        bool unSubscribeAll(std::size_t clientID);
         bool isSubscribed(std::size_t channelID, std::size_t clientID)const ;
         bool hasSubscribers(std::size_t channelID) const;
 

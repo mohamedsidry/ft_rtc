@@ -22,6 +22,8 @@ class BufferingService
         void    syncSendOffset(std::size_t id, std::size_t sent);
         bool    destroyBuffering(std::size_t id);
         bool    isBufferExhausted(std::size_t id) const;
+        bool    hasCachToSend(std::size_t id) const;
+        const std::string& pullCach(std::size_t id) const;
 
 };
 

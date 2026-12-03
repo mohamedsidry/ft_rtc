@@ -14,9 +14,8 @@ status(IDLE),
 password(pass),
 port(0),
 serverSocket(NULL),
-eventHandler(pollfdManager, clientService, connectionService, bufferingService, channelService)
+eventHandler(pass)
 {
-    //NOTE :channels, membership services and password should go to event handler .
     Validator::validatePassword(password);
 }
 
@@ -79,7 +78,6 @@ void Server::initServer(void)
         serverSocket->closeSocket();
         throw Exception(std::string("listen: ") + strerror(errno));
     }
-    pollfdManager.addToWatchList(serverSocket->getFD());
     status = LISTENING;
     Logger::getInstance().debug("{server} : listen successfuly.");
     Logger::getInstance().echo("SERVER IS LISTENING ON PORT {" + Utils::itoa(port) + "}");

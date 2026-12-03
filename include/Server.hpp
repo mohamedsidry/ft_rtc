@@ -3,12 +3,6 @@
 
 #include <string>
 #include <cstddef>
-
-#include "PollfdManager.hpp"
-#include "ConnectionService.hpp"
-#include "ClientService.hpp"
-#include "BufferingService.hpp"
-#include "ChannelService.hpp"
 #include "EventHandler.hpp"
 
 class Socket; // forward declaration
@@ -26,11 +20,6 @@ class Server
         std::string                 password;
         std::size_t                 port;
         Socket *                    serverSocket;
-        PollfdManager               pollfdManager;
-        ConnectionService           connectionService;
-        ClientService               clientService;
-        BufferingService            bufferingService;
-        ChannelService              channelService;
         EventHandler                eventHandler;
         Server(const Server&);
         Server& operator=(const Server&);

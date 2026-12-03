@@ -7,19 +7,24 @@
 #include "ConnectionService.hpp"
 #include "BufferingService.hpp"
 #include "ChannelService.hpp"
+#include "ConnectionController.hpp"
+#include "MessagingService.hpp"
 
 class EventHandler
 {
     private:
-        PollfdManager&      pollfdManager;
-        ClientService&      clientService;
-        ConnectionService&  connectionService;
-        BufferingService&   bufferingService;
-        ChannelService&   channelService;
+        const std::string&     serverPass;
+        std::size_t            serverFD;
+        PollfdManager          pollfdManager;
+        ClientService          clientService;
+        ConnectionService      connectionService;
+        BufferingService       bufferingService;
+        ChannelService         channelService;
+        ConnectionController   connectionController;
         EventHandler(const EventHandler&);
         EventHandler& operator=(EventHandler&);
     public:
-        EventHandler(PollfdManager&, ClientService&, ConnectionService&, BufferingService&, ChannelService&);
+        EventHandler(const std::string& serverPass);
         ~EventHandler();
         void eventListenerLoop(std::size_t sfd);
         void connectHandler(std::size_t sfd);

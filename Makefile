@@ -16,8 +16,7 @@ RESET = \033[0m
 
 # SOURCES
 BUILD_DIR = build
-HPP =	include/main.hpp \
-		include/Config.hpp \
+HPP =	include/Config.hpp \
 		include/Utils.hpp \
 		include/SignalHandler.hpp \
 		include/Exception.hpp \
@@ -35,6 +34,9 @@ HPP =	include/main.hpp \
 		include/EventHandler.hpp \
 		include/Channel.hpp \
 		include/ChannelService.hpp \
+		include/MessagingService.hpp \
+		include/ConnectionService.hpp \
+		include/Bot.hpp
 
 
 
@@ -56,7 +58,12 @@ MAIN =	srcs/main.cpp \
 		srcs/BufferingService.cpp \
 		srcs/EventHandler.cpp \
 		srcs/Channel.cpp \
-		srcs/ChannelService.cpp 
+		srcs/ChannelService.cpp \
+		srcs/MessagingService.cpp \
+		srcs/ConnectionController.cpp \
+		srcs/Bot.cpp
+
+
 
 SRCS = $(MAIN)
 
