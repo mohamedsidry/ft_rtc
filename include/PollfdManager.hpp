@@ -22,6 +22,8 @@ class PollfdManager
         std::size_t     pollSize(void) const;
         void            syncPoll(void);
         bool            ignore(int fd);
+        bool            removeEvent(int fd, short event);
+        bool            addEvent(int fd, short event);
 };
 
 

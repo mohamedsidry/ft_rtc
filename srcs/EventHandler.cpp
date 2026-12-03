@@ -144,6 +144,8 @@ void EventHandler::writeHandler(std::size_t cfd)
         {
             std::size_t sent = MessagingService::getInstance().sendMessage(cfd, bufferingService.pullCach(cfd));
             bufferingService.syncSendOffset(cfd, sent);
+            if (bufferingService.pullCach(cfd).empty())
+                pollfdManager.removeEvent(cfd, POLLOUT);
         }
         catch(const Exception& e) {Logger::getInstance().warn(e.whats());}
     }

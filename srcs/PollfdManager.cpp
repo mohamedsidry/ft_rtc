@@ -68,3 +68,33 @@ void PollfdManager::syncPoll(void)
     Logger::getInstance().debug("{pollmanager} : poll synchronized successfuly.");
 }
 
+
+
+bool PollfdManager::removeEvent(int fd, short event)
+{
+    std::vector<struct pollfd>::iterator it;
+    for (it = watchList.begin(); it != watchList.end(); it++)
+    {
+        if (it->fd == fd)
+        {
+            it->events &= ~event;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool PollfdManager::addEvent(int fd, short event)
+{
+    std::vector<struct pollfd>::iterator it;
+    for (it = watchList.begin(); it != watchList.end(); it++)
+    {
+        if (it->fd == fd)
+        {
+            it->events |= event;
+            return true;
+        }
+    }
+    return false;
+}
+
