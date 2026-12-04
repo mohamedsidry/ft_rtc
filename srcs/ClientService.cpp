@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "ClientService.hpp"
 #include "Client.hpp"
+#include "Exception.hpp"
 
 ClientService::ClientService()
 {}
@@ -39,9 +40,28 @@ bool    ClientService::hasClient(std::size_t fdid) const
     return clients.find(fdid) != clients.end();
 }
 
-std::map<std::size_t, Client *>::iterator ClientService::findClient(std::size_t fdid)
+
+
+const Client& ClientService::getClientByID(std::size_t id) const
 {
-    return clients.find(fdid);
+    std::map<std::size_t, Client *>::const_iterator clid = clients.find(id);
+    if (clid == clients.end())
+        throw Exception("{clientservice} : tring to get client by id which is not exist: (Hint) : use hasClient for safe use");
+    Client * client = clid->second;
+    if (client == NULL)
+        throw Exception("{clientservice} : dangling client ID");
+    return *client;
 }
 
+
+Client& ClientService::getClientByID(std::size_t id)
+{
+    std::map<std::size_t, Client *>::const_iterator  clid = clients.find(id);
+    if (clid == clients.end())
+        throw Exception("{clientservice} : tring to get client by id which is not exist: (Hint) : use hasClient for safe use");
+    Client * client = clid->second;
+    if (client == NULL)
+        throw Exception("{clientservice} : dangling client ID");
+    return *client;
+}
 

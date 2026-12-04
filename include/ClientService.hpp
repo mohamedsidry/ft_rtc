@@ -20,7 +20,8 @@ class ClientService
         bool    addClient(std::size_t fdid, const std::string& addr);
         bool    removeClient(std::size_t fdid);
         bool    hasClient(std::size_t fdid) const;
-        std::map<std::size_t, Client *>::iterator findClient(std::size_t fdid);
+        const Client& getClientByID(std::size_t fdid) const;
+        Client& getClientByID(std::size_t fdid);
 };
 
 
