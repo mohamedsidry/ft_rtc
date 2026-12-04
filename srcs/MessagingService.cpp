@@ -1,65 +1,119 @@
-#include <sys/socket.h>
-#include <cerrno>
-#include <cstring>
 #include "MessagingService.hpp"
-#include "Exception.hpp"
+#include "Channel.hpp"
+#include "Client.hpp"
 #include "Logger.hpp"
+#include <map>
+#include <vector>
+
+MessagingService::MessagingService(ClientService& clientService, ChannelService& channelService, PollfdManager& pollfdManager, BufferingService& bufferingService):
+clientService(clientService),
+channelService(channelService),
+pollfdManager(pollfdManager),
+bufferingService(bufferingService)
+{}
 
 
-MessagingService::MessagingService(){}
+
+
 MessagingService::~MessagingService(){}
 
 
-
-MessagingService& MessagingService::getInstance(void)
+bool MessagingService::notify(std::size_t senderID, std::size_t receiverID, const std::string& message)
 {
-    static MessagingService instance;
-    return instance;
-}
-
-
-std::size_t MessagingService::sendMessage(std::size_t fd, const std::string& message) const
-{
-    int result = send(fd, message.c_str(), message.length(), 0);
-    if (result < 0)
-        throw Exception("{message} : Faild to send message : " + std::string(strerror(errno)));
-    return (std::size_t)result;
-}
-
-
-
-void    MessagingService::broadcast(std::size_t senderID, const std::string& message, const std::vector<std::size_t>& subscribers)
-{
-
-    std::vector<std::size_t>::const_iterator it;
-    for (it =  subscribers.begin(); it != subscribers.end(); it++)
+    if (clientService.hasClient(senderID) == true)
     {
-        if (*it == senderID)
-            continue;
-        try
+        if (clientService.hasClient(receiverID))
         {
-            std::size_t succ = sendMessage(*it, message);
-            if (succ != message.length())
-                Logger::getInstance().warn("{message} : unable to broadcast full message");
+            bufferingService.cachSend(receiverID, message);
+            pollfdManager.addEvent(receiverID, POLLOUT);
+            return true;
         }
-        catch(const Exception& e) {Logger::getInstance().warn(e.whats());}
+        else
+            Logger::getInstance().warn("{notify} : you try to notify non existing client");
+    }
+    else
+        Logger::getInstance().warn("{notify} : you try to notify with non existing client");
+    return false;
+}
+
+
+void MessagingService::broadcastJoining(std::size_t clientID, std::size_t channelID)
+{
+    if (clientService.hasClient(clientID) == true)
+    {
+        if (channelService.hasChannel(channelID))
+        {
+            const Client& client = clientService.getClientByID(clientID);
+            const Channel& channel = channelService.getChannelByID(channelID);
+            if (client.isRegistered())
+            {
+                const std::string quitMsg = ":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " Join " + channel.getChannelName() + "\r\n";
+                broadcast(clientID, channelID, quitMsg);
+            }
+        }
     }
 }
 
 
-void MessagingService::broadcastAll(const std::string& message, const std::vector<std::size_t>& subscribers)
+void MessagingService::broadcastLeaving(std::size_t clientID, std::size_t channelID)
 {
-
-    std::vector<std::size_t>::const_iterator it;
-    for (it =  subscribers.begin(); it != subscribers.end(); it++)
+    if (clientService.hasClient(clientID) == true)
     {
-        try
+        if (channelService.hasChannel(channelID))
         {
-            std::size_t succ = sendMessage(*it, message);
-            if (succ != message.length())
-                Logger::getInstance().warn("{message} : unable to broadcast full message");
+            const Client& client = clientService.getClientByID(clientID);
+            const Channel& channel = channelService.getChannelByID(channelID);
+            if (client.isRegistered())
+            {
+                const std::string quitMsg = ":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " Leaving " + channel.getChannelName() + "\r\n";
+                broadcast(clientID, channelID, quitMsg);
+            }
         }
-        catch(const Exception& e) {Logger::getInstance().warn(e.whats());}
+    }
+}
+
+void MessagingService::broadcastQuitting(std::size_t clientID)
+{
+    if (clientService.hasClient(clientID) == true)
+    {
+        const Client& client = clientService.getClientByID(clientID);
+        if (client.isRegistered())
+        {
+            const std::string quitMsg = ":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " QUIT :Client Quit\r\n";
+            broadcast(clientID, quitMsg);
+        }
+    }
+}
+
+
+void MessagingService::broadcast(std::size_t clientID, std::size_t channelID, const std::string& message)
+{
+    if (clientService.hasClient(clientID) == true)
+    {
+        if (channelService.hasChannel(channelID) == true)
+        {
+            std::vector<std::size_t> subscribers = channelService.getAllSubscribers(channelID);
+            for (std::vector<std::size_t>::iterator it = subscribers.begin(); it != subscribers.end(); it++)
+                if (*it != clientID)
+                    if (notify(clientID, *it, message))
+                        Logger::getInstance().debug("{broadcast} : subscriber notified successfuly");
+        }
+        else
+            Logger::getInstance().warn("{broadcast} : you try to broadcast to non existing channel");
+    }
+    else
+        Logger::getInstance().warn("{broadcast} : you try to broadcast with non existing client");
+}
+
+
+void MessagingService::broadcast(std::size_t clientID, const std::string& message)
+{
+    const std::map<std::size_t, Channel *>& channels = channelService.getAllChannels();
+    std::map<std::size_t, Channel *>::const_iterator it;
+    for (it = channels.begin(); it != channels.end(); it++)
+    {
+        if (channelService.isSubscribed(it->first, clientID))
+                broadcast(clientID, it->first, message);
     }
 }
 

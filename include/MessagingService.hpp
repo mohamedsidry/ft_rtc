@@ -1,23 +1,33 @@
 #ifndef MESSAGINGSERVICE_HPP
 #define MESSAGINGSERVICE_HPP
 
-#include <string>
 #include <cstddef>
-#include <vector>
+#include <string>
+#include "ChannelService.hpp"
+#include "ClientService.hpp"
+#include "PollfdManager.hpp"
+#include "BufferingService.hpp"
+
 
 class MessagingService
 {
-    MessagingService();
-    MessagingService(const MessagingService&);
-    MessagingService& operator=(const MessagingService&);
-    ~MessagingService();
+    private:
+        ClientService&      clientService;
+        ChannelService&     channelService;
+        PollfdManager&      pollfdManager;
+        BufferingService&   bufferingService;
+        MessagingService(const MessagingService&);
+        MessagingService& operator=(const MessagingService&);
+
     public:
-        static MessagingService& getInstance(void);
-        std::size_t sendMessage(std::size_t receiverID, const std::string& message) const;
-        void broadcast(std::size_t senderID, const std::string& message, const std::vector<std::size_t>& subscribers);
-        void broadcastAll(const std::string& message, const std::vector<std::size_t>& subscribers); 
+        MessagingService(ClientService&, ChannelService&, PollfdManager&, BufferingService&);
+        ~MessagingService();
+        bool notify(std::size_t senderID, std::size_t receiverID, const std::string& message);
+        void broadcastJoining(std::size_t clientID, std::size_t channelID);
+        void broadcastLeaving(std::size_t clientID, std::size_t channelID);
+        void broadcastQuitting(std::size_t clientID);
+        void broadcast(std::size_t senderID, const std::string& message);
+        void broadcast(std::size_t senderID, std::size_t channelID, const std::string& message);
 };
 
-
 #endif // MESSAGINGSERVICE_HPP
-
