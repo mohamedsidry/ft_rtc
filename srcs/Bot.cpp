@@ -4,7 +4,7 @@
 #include "MessagingService.hpp"
 #include "Config.hpp"
 #include "Exception.hpp"
-
+#include "Messenger.hpp"
 
 Bot::Bot(){}
 Bot::~Bot(){}
@@ -21,7 +21,7 @@ void Bot::welcome(std::size_t clientID)
 {
     try
     {
-        MessagingService::getInstance().sendMessage(clientID, Config::BOT_NAME + " : " + Config::WELCOME_MESSAGE);
+        Messenger::getInstance().sendMessage(clientID, Config::BOT_NAME + " : " + Config::WELCOME_MESSAGE);
         Logger::getInstance().debug("{bot} : sent a welcome message");
     }
     catch(const Exception& e)
@@ -34,7 +34,7 @@ void Bot::goodbye(std::size_t clientID)
 {
     try
     {
-        MessagingService::getInstance().sendMessage(clientID, Config::BOT_NAME + " : " + Config::GOODBYE_MESSAGE);
+        Messenger::getInstance().sendMessage(clientID, Config::BOT_NAME + " : " + Config::GOODBYE_MESSAGE);
         Logger::getInstance().debug("{bot} : has sent a goodbye message");
     }
     catch(const Exception& e)
