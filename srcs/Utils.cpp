@@ -36,33 +36,53 @@ bool Utils::isWithinPortRange(const std::string& str, std::size_t  max)
 
 int Utils::atoi(const std::string& number)
 {
-    unsigned long value = 0;
-    std::size_t idx;
+    std::size_t idx = 0;
+
     if (number.empty())
         return 0;
-    idx = 0;
+
+    while (idx < number.size() &&
+           std::isspace(static_cast<unsigned char>(number[idx])))
+        idx++;
+
+    if (idx == number.size())
+        return 0;
+
     int sign = 1;
-    while (isspace(static_cast<unsigned char>(number[idx])))
-        idx++;
-    
-    if (static_cast<unsigned char>(number[idx]) == '+')
-        idx++;
-    else if (static_cast<unsigned char>(number[idx]) == '-')
+
+    if (number[idx] == '-')
     {
         sign = -1;
         idx++;
     }
-    for (std::size_t  i = idx; i < number.size(); i++)
-    {
-        value = value * 10 + number[i] - 48;
-        if (value > 2147483648 && sign == -1)
-            return -2147483648;
-        else if (value > 2147483647)
-            return 2147483647;
-    }
-    return value * sign ;
-}
+    else if (number[idx] == '+')
+        idx++;
 
+    unsigned long value = 0;
+
+    unsigned long limit =
+        (sign == -1) ? 2147483648UL : 2147483647UL;
+
+    for (; idx < number.size(); idx++)
+    {
+        if (!std::isdigit(static_cast<unsigned char>(number[idx])))
+            break;
+
+        int digit = number[idx] - '0';
+
+        if (value > (limit - digit) / 10)
+        {
+            if (sign == -1)
+                return -2147483648;
+
+            return 2147483647;
+        }
+
+        value = value * 10 + digit;
+    }
+
+    return static_cast<int>(value) * sign;
+}
 
 std::string Utils::itoa(int n)
 {
