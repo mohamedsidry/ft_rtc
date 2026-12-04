@@ -36,10 +36,31 @@ bool Utils::isWithinPortRange(const std::string& str, std::size_t  max)
 
 int Utils::atoi(const std::string& number)
 {
-    int value = 0;
-    for (std::size_t  i = 0; i < number.size(); i++)
+    unsigned long value = 0;
+    std::size_t idx;
+    if (number.empty())
+        return 0;
+    idx = 0;
+    int sign = 1;
+    while (isspace(static_cast<unsigned char>(number[idx])))
+        idx++;
+    
+    if (static_cast<unsigned char>(number[idx]) == '+')
+        idx++;
+    else if (static_cast<unsigned char>(number[idx]) == '-')
+    {
+        sign = -1;
+        idx++;
+    }
+    for (std::size_t  i = idx; i < number.size(); i++)
+    {
         value = value * 10 + number[i] - 48;
-    return value;
+        if (value > 2147483648 && sign == -1)
+            return -2147483648;
+        else if (value > 2147483647)
+            return 2147483647;
+    }
+    return value * sign ;
 }
 
 
