@@ -14,7 +14,7 @@ class ChannelService
     private:
         std::size_t nextID;
         std::map<std::size_t, Channel * > channels;
-        std::map<std::size_t, std::vector<std::size_t> > subscribes;
+        std::map<std::size_t, std::vector<std::size_t> > subscribers;
         std::map<std::size_t, std::vector<std::size_t> > moderators;
         std::map<std::size_t, std::vector<std::size_t> > invitee;
         ChannelService(const ChannelService&);
@@ -28,6 +28,9 @@ class ChannelService
         bool removeChannel(std::size_t channelID);
         std::size_t getChannelID(const std::string&) const;
         bool hasChannel(const std::string& name) const;
+        bool hasChannel(std::size_t id) const;
+        const Channel& getChannelByID(std::size_t id) const;
+        Channel& getChannelByID(std::size_t id);
 
         bool subscribe(std::size_t channelID, std::size_t clientID);
         bool unSubscribe(std::size_t channelID, std::size_t clientID);
@@ -44,7 +47,8 @@ class ChannelService
         bool invite(std::size_t channelID, std::size_t clientID);
         bool unInvite(std::size_t channelID, std::size_t clientID);
         bool isInvited(std::size_t channelID, std::size_t clientID) const;
-
+        const std::map<std::size_t, Channel *>& getAllChannels(void) const;
+        const std::vector<std::size_t>& getAllSubscribers(std::size_t channelID) const;
 };
 
 
