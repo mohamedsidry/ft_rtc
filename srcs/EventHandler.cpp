@@ -9,11 +9,13 @@
 #include "Exception.hpp"
 #include "Pollfd.hpp"
 #include "Config.hpp"
-
+#include "Messenger.hpp"
 
 EventHandler::EventHandler(const std::string& pass):
 serverPass(pass),
-connectionController(connectionService, clientService, channelService, pollfdManager, bufferingService)
+connectionController(connectionService, clientService, channelService, pollfdManager, bufferingService),
+messagingService(clientService, channelService, pollfdManager, bufferingService),
+chatController(clientService, channelService, messagingService, connectionController)
 {}
 
 
@@ -94,6 +96,7 @@ void EventHandler::connectHandler(std::size_t sfd)
 void EventHandler::disconnectHandler(std::size_t cfd)
 {
     // TODO : notify all channels that client it leaving before remove client and connection .
+    chatController.announceQuitting(cfd);
     connectionController.disconnect(cfd);
 }
 
@@ -122,7 +125,7 @@ void EventHandler::readHandler(std::size_t cfd)
     {
         Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
         try
-        {MessagingService::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
+        {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
         catch (const Exception& e)
         {Logger::getInstance().warn(e.whats());}
         disconnectHandler(cfd);
@@ -142,7 +145,7 @@ void EventHandler::writeHandler(std::size_t cfd)
     {
         try
         {
-            std::size_t sent = MessagingService::getInstance().sendMessage(cfd, bufferingService.pullCach(cfd));
+            std::size_t sent = Messenger::getInstance().sendMessage(cfd, bufferingService.pullCach(cfd));
             bufferingService.syncSendOffset(cfd, sent);
             if (bufferingService.pullCach(cfd).empty())
                 pollfdManager.removeEvent(cfd, POLLOUT);

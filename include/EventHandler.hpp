@@ -9,18 +9,21 @@
 #include "ChannelService.hpp"
 #include "ConnectionController.hpp"
 #include "MessagingService.hpp"
+#include "ChatController.hpp"
 
 class EventHandler
 {
     private:
-        const std::string&     serverPass;
-        std::size_t            serverFD;
-        PollfdManager          pollfdManager;
-        ClientService          clientService;
-        ConnectionService      connectionService;
-        BufferingService       bufferingService;
-        ChannelService         channelService;
-        ConnectionController   connectionController;
+        const std::string&      serverPass;
+        std::size_t             serverFD;
+        PollfdManager           pollfdManager;
+        ClientService           clientService;
+        ConnectionService       connectionService;
+        BufferingService        bufferingService;
+        ChannelService          channelService;
+        ConnectionController    connectionController;
+        MessagingService        messagingService;
+        ChatController          chatController;
         EventHandler(const EventHandler&);
         EventHandler& operator=(EventHandler&);
     public:

@@ -61,7 +61,9 @@ MAIN =	srcs/main.cpp \
 		srcs/ChannelService.cpp \
 		srcs/MessagingService.cpp \
 		srcs/ConnectionController.cpp \
-		srcs/Bot.cpp
+		srcs/Bot.cpp \
+		srcs/Messenger.cpp \
+		srcs/ChatController.cpp
 
 
 
