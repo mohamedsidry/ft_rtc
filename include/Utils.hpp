@@ -12,6 +12,8 @@ class Utils
         static int  atoi(const std::string& number);
         static std::string  itoa(int number);
         static bool hasWhiteSpace(const std::string& str);
+        static bool isNickSpecial(char c);
+
 
 };
 

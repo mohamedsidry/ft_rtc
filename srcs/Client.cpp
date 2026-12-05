@@ -1,5 +1,5 @@
 #include "Client.hpp"
-
+#include "Validator.hpp"
 
 Client::Client(const std::string& hostname):
 nickname(""),
@@ -19,7 +19,10 @@ const std::string&  Client::getUserName(void) const {return this->username;}
 const std::string&  Client::getHostName(void) const {return this->hostname;}
 const std::string&  Client::getHostUser(void) const {return this->hostuser;}
 
-void Client::setNickName(const std::string& nickname){this->nickname = nickname;}
+void Client::setNickName(const std::string& nickname){
+    Validator::validateClientNickName(nickname);
+    this->nickname = nickname;
+}
 void Client::setUserName(const std::string& username){this->username = username;}
 void Client::setHostUser(const std::string& hostuser){this->hostuser = hostuser;}
 

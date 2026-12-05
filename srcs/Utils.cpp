@@ -107,3 +107,10 @@ bool Utils::hasWhiteSpace(const std::string& str)
     return false;
 }
 
+bool Utils::isNickSpecial(char c)
+{
+    return c == '[' || c == ']' || c == '\\' ||
+           c == '`' || c == '_' || c == '^' ||
+           c == '{' || c == '|' || c == '}';
+}
+

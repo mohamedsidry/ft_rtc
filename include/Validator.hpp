@@ -17,6 +17,8 @@ class Validator
         static int  validatePort(int port);
         static void validateChannelName(const std::string& name);
         static void validateChannelTopic(const std::string& name);
+        static void validateClientNickName(const std::string& nickname);
+
 
 };
 
