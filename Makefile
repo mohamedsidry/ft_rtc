@@ -40,7 +40,9 @@ HPP = include/Config.hpp \
       include/Channel.hpp \
       include/ChannelService.hpp \
       include/MessagingService.hpp \
-      include/Bot.hpp
+      include/Bot.hpp \
+      include/Message.hpp \
+      include/MessageParser.hpp
 
 
 # PRODUCTION SOURCES
@@ -67,7 +69,9 @@ MAIN = srcs/main.cpp \
        srcs/ConnectionController.cpp \
        srcs/Bot.cpp \
        srcs/Messenger.cpp \
-       srcs/ChatController.cpp
+       srcs/ChatController.cpp \
+       srcs/Message.cpp \
+       srcs/MessageParser.cpp
 
 
 # PRODUCTION OBJECTS
