@@ -47,7 +47,7 @@ void MessagingService::broadcastJoining(std::size_t clientID, std::size_t channe
             const Channel& channel = channelService.getChannelByID(channelID);
             if (client.isRegistered())
             {
-                const std::string quitMsg = ":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " Join " + channel.getChannelName() + "\r\n";
+                const std::string quitMsg = ":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " JOIN " + channel.getChannelName() + "\r\n";
                 broadcast(clientID, channelID, quitMsg);
             }
         }
@@ -65,7 +65,7 @@ void MessagingService::broadcastLeaving(std::size_t clientID, std::size_t channe
             const Channel& channel = channelService.getChannelByID(channelID);
             if (client.isRegistered())
             {
-                const std::string quitMsg = ":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " Leaving " + channel.getChannelName() + "\r\n";
+                const std::string quitMsg = ":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " PART " + channel.getChannelName() + "\r\n";
                 broadcast(clientID, channelID, quitMsg);
             }
         }
