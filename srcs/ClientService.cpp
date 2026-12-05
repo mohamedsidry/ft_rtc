@@ -16,10 +16,13 @@ ClientService::~ClientService()
 }
 
 
-bool    ClientService::addClient(std::size_t fdid, const std::string& addr)
+bool ClientService::addClient(std::size_t fdid, const std::string& addr)
 {
+    if (hasClient(fdid))
+        return false;
+
     clients[fdid] = new Client(addr);
-    return hasClient(fdid);
+    return true;
 }
 
 bool    ClientService::removeClient(std::size_t fdid)
