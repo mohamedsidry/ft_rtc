@@ -61,8 +61,10 @@ std::string BufferingService::getNextRFrame(std::size_t id)
     if (it == inbuffs.end())
         return "";
     std::size_t offset = it->second.find(Config::FRAME_DELIMITER);
+    if (offset == std::string::npos)
+        return "";
     std::string frame = it->second.substr(0, offset);
-    it->second = it->second.substr(offset + 1);
+    it->second.erase(0, offset + Config::FRAME_DELIMITER.length());
     return frame;
 }
 
@@ -106,7 +108,10 @@ bool BufferingService::hasCachToSend(std::size_t id) const
 }
 const std::string& BufferingService::pullCach(std::size_t id) const
 {
+    static const std::string empty;
     std::map<std::size_t, std::string>::const_iterator it = outbuffs.find(id);
+    if (it == outbuffs.end())
+        return empty;
     return it->second;
 }
 
