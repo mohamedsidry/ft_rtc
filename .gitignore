@@ -1,6 +1,5 @@
 ircserv
 *.txt
-test
 *.out
 *.o
 /build
