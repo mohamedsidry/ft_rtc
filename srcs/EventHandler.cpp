@@ -10,6 +10,7 @@
 #include "Pollfd.hpp"
 #include "Config.hpp"
 #include "Messenger.hpp"
+#include "MessageParser.hpp"
 
 EventHandler::EventHandler(const std::string& pass):
 serverPass(pass),
@@ -121,21 +122,27 @@ void EventHandler::readHandler(std::size_t cfd)
     }
     buffer[bytes] = '\0';
     bufferingService.cachRecv(cfd, buffer);
-    if (bufferingService.isBufferExhausted(cfd))
+    while (bufferingService.hasFrame(cfd) || bufferingService.isBufferExhausted(cfd))
     {
-        Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
+        if (bufferingService.isBufferExhausted(cfd))
+        {
+            Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
+            try {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
+            catch (const Exception& e){Logger::getInstance().warn(e.whats());}
+            disconnectHandler(cfd);
+            return;
+        }
         try
-        {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
-        catch (const Exception& e)
-        {Logger::getInstance().warn(e.whats());}
-        disconnectHandler(cfd);
-        return;
+        {
+            const std::string frame = bufferingService.getNextRFrame(cfd);
+            //TODO: Parse the raw message -> build Message Obj -> call messageDispatcher ->  Command Handlers -> messagingservice -> buffering service -> pollfdManager (POLLOUT) -> Messenger -> send .
+            //NOTE: parsing can have its own exception .
+            Message msg = MessageParser::parse(frame);
+        }catch(const Exception& e)
+        {
+            Logger::getInstance().warn(e.whats());
+        }
     }
-    if (bufferingService.hasFrame(cfd))
-        Logger::getInstance().echo("WE HAVE FRAME NEED TO BE PARSED HERE !");
-    // parse command and Produce output and set that pollfd has something to send .
-    else
-        Logger::getInstance().echo("WE HAVE DATA DOES NOT FORM A FRAME AND TO SMALL TO EXHAUSTED BUFFER !");
 }
 
 
