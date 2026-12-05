@@ -11,6 +11,7 @@
 #include "ChannelService.hpp"
 #include "Client.hpp"
 #include "ClientService.hpp"
+#include "BufferingService.hpp"
 
 void utilsTest(void);
 void passwordValidatorTest(void);
@@ -19,7 +20,7 @@ void channelTest(void);
 void channelServiceTest(void);
 void clientTest(void);
 void clientServiceTest(void);
-
+void bufferingServiceTest(void);
 
 void RunUnitTests(void)
 {
@@ -30,6 +31,7 @@ void RunUnitTests(void)
     channelServiceTest();
     clientTest();
     clientServiceTest();
+    bufferingServiceTest();
 }
 
 
@@ -755,3 +757,193 @@ void clientServiceTest(void)
     TestUnits::end();
 }
 
+
+
+
+void bufferingServiceTest(void)
+{
+    TestUnits::begin("Test BufferingService");
+
+    BufferingService service;
+
+    // =========================
+    // Initial state
+    // =========================
+
+    TEST_CHECK(service.hasFrame(1) == false, "{buffering} : initially no frame");
+    TEST_CHECK(service.hasCachToSend(1) == false, "{buffering} : initially no data to send");
+    TEST_CHECK(service.isBufferExhausted(1) == false, "{buffering} : initially buffer not exhausted");
+
+    // =========================
+    // Receive cache
+    // =========================
+
+    service.cachRecv(1, "PING");
+
+    TEST_CHECK(service.hasFrame(1) == false, "{buffering} : incomplete frame");
+    TEST_CHECK(service.isBufferExhausted(1) == false, "{buffering} : small receive buffer");
+
+    service.cachRecv(1, " :server\r\n");
+
+    TEST_CHECK(service.hasFrame(1) == true, "{buffering} : complete frame received");
+
+    // =========================
+    // Extract received frames
+    // =========================
+
+    TEST_CHECK(service.getNextRFrame(1) == "PING :server", "{buffering} : extract first frame");
+    TEST_CHECK(service.hasFrame(1) == false, "{buffering} : frame removed after extraction");
+
+    // =========================
+    // Multiple received frames
+    // =========================
+
+    service.cachRecv(2, "PING\r\nPONG\r\nHELLO\r\n");
+
+    TEST_CHECK(service.hasFrame(2) == true, "{buffering} : multiple frames available");
+
+    TEST_CHECK(service.getNextRFrame(2) == "PING", "{buffering} : extract first of multiple frames");
+    TEST_CHECK(service.hasFrame(2) == true, "{buffering} : second frame still available");
+
+    TEST_CHECK(service.getNextRFrame(2) == "PONG", "{buffering} : extract second frame");
+    TEST_CHECK(service.hasFrame(2) == true, "{buffering} : third frame still available");
+
+    TEST_CHECK(service.getNextRFrame(2) == "HELLO", "{buffering} : extract third frame");
+    TEST_CHECK(service.hasFrame(2) == false, "{buffering} : all frames extracted");
+
+    // =========================
+    // Incomplete frame across multiple receives
+    // =========================
+
+    service.cachRecv(3, "HEL");
+
+    TEST_CHECK(service.hasFrame(3) == false, "{buffering} : incomplete first receive");
+
+    service.cachRecv(3, "LO\r");
+
+    TEST_CHECK(service.hasFrame(3) == false, "{buffering} : incomplete second receive");
+
+    service.cachRecv(3, "\n");
+
+    TEST_CHECK(service.hasFrame(3) == true, "{buffering} : frame completed after multiple receives");
+    TEST_CHECK(service.getNextRFrame(3) == "HELLO", "{buffering} : extract completed frame");
+
+    // =========================
+    // Empty and unknown receive buffers
+    // =========================
+
+    TEST_CHECK(service.getNextRFrame(999) == "", "{buffering} : get frame from unknown ID");
+    TEST_CHECK(service.hasFrame(999) == false, "{buffering} : unknown ID has no frame");
+
+    // =========================
+    // Send cache
+    // =========================
+
+    service.cachSend(10, "PING");
+
+    TEST_CHECK(service.hasCachToSend(10) == true, "{buffering} : send buffer contains data");
+    TEST_CHECK(service.pullCach(10) == "PING", "{buffering} : pull first send cache");
+
+    service.cachSend(10, " PONG");
+
+    TEST_CHECK(service.pullCach(10) == "PING PONG", "{buffering} : append send cache");
+
+    // =========================
+    // Synchronize send offset
+    // =========================
+
+    service.syncSendOffset(10, 5);
+
+    TEST_CHECK(service.pullCach(10) == "PONG", "{buffering} : synchronize partial send");
+
+    service.syncSendOffset(10, 2);
+
+    TEST_CHECK(service.pullCach(10) == "NG", "{buffering} : synchronize second partial send");
+
+    service.syncSendOffset(10, 2);
+
+    TEST_CHECK(service.pullCach(10).empty(), "{buffering} : send buffer exhausted after synchronization");
+    TEST_CHECK(service.hasCachToSend(10) == false, "{buffering} : no data remaining to send");
+
+    // =========================
+    // Synchronize with zero bytes
+    // =========================
+
+    service.cachSend(11, "HELLO");
+
+    service.syncSendOffset(11, 0);
+
+    TEST_CHECK(service.pullCach(11) == "HELLO", "{buffering} : zero offset changes nothing");
+
+    // =========================
+    // Synchronize unknown ID
+    // =========================
+
+    service.syncSendOffset(999, 10);
+
+    TEST_CHECK(service.hasCachToSend(999) == false, "{buffering} : synchronize unknown send buffer");
+
+    // =========================
+    // Independent buffers
+    // =========================
+
+    service.cachSend(20, "CLIENT_A");
+    service.cachSend(21, "CLIENT_B");
+
+    TEST_CHECK(service.pullCach(20) == "CLIENT_A", "{buffering} : first client send buffer");
+    TEST_CHECK(service.pullCach(21) == "CLIENT_B", "{buffering} : second client send buffer");
+
+    service.cachRecv(20, "PING\r\n");
+    service.cachRecv(21, "PONG\r\n");
+
+    TEST_CHECK(service.getNextRFrame(20) == "PING", "{buffering} : first client receive buffer");
+    TEST_CHECK(service.getNextRFrame(21) == "PONG", "{buffering} : second client receive buffer");
+
+    // =========================
+    // Destroy buffering
+    // =========================
+
+    service.cachRecv(30, "PING\r\n");
+    service.cachSend(30, "PONG");
+
+    TEST_CHECK(service.destroyBuffering(30) == true, "{buffering} : destroy existing buffers");
+
+    TEST_CHECK(service.hasFrame(30) == false, "{buffering} : receive buffer destroyed");
+    TEST_CHECK(service.hasCachToSend(30) == false, "{buffering} : send buffer destroyed");
+
+    TEST_CHECK(service.destroyBuffering(30) == true, "{buffering} : destroy nonexistent buffers");
+
+    // =========================
+    // Buffer exhaustion
+    // =========================
+
+    std::string largeBuffer(Config::BUFFER_CACH_LIMIT, 'A');
+
+    service.cachRecv(40, largeBuffer);
+
+    TEST_CHECK(service.isBufferExhausted(40) == true, "{buffering} : buffer reaches configured limit");
+
+    service.destroyBuffering(40);
+
+    std::string validBuffer(Config::BUFFER_CACH_LIMIT - 1, 'A');
+
+    service.cachRecv(41, validBuffer);
+
+    TEST_CHECK(service.isBufferExhausted(41) == false, "{buffering} : buffer below configured limit");
+
+    service.destroyBuffering(41);
+
+    // =========================
+    // Buffer exhaustion with delimiter
+    // =========================
+
+    std::string longFrame(Config::BUFFER_CACH_LIMIT, 'A');
+
+    service.cachRecv(42, longFrame);
+
+    TEST_CHECK(service.isBufferExhausted(42) == true, "{buffering} : oversized frame without delimiter");
+
+    service.destroyBuffering(42);
+
+    TestUnits::end();
+}
