@@ -23,16 +23,15 @@ ChannelService::~ChannelService()
 }
 
 // Add a new channel
-bool ChannelService::addChannel(const std::string& name, std::size_t ownerId)
+void ChannelService::addChannel(const std::string& name, const std::string& topic, std::size_t ownerId)
 {
     if (hasChannel(name))
-        return false;
-    channels[nextID] = new Channel(name);
+        throw Exception(name + ": already in use try an other channel name.");
+    channels[nextID] = new Channel(name, topic);
     subscribers[nextID] = std::vector<std::size_t>(1, ownerId);
     moderators[nextID] = std::vector<std::size_t>(1, ownerId);
     Logger::getInstance().debug("{channel} : created successfuly");
     ++nextID;
-    return true;
 }
 
 // Remove a channel

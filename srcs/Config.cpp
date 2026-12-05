@@ -22,3 +22,6 @@ const std::string Config::GOODBYE_MESSAGE = "Goodbye it was a pleasure to have y
 //BUFFER
 const std::string Config::BUFFER_EXHAUSTED_MESSAGE = "ERROR :Closing Link: Buffer limit exhausted\r\n";
 
+// CHANNEL
+const std::string Config::CHANNEL_DEFAULT_KEY = "";
+const std::string Config::CHANNEL_DEFAULT_MODES = "it";

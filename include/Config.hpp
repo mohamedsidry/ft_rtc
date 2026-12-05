@@ -29,6 +29,9 @@ class Config
         static const std::size_t    USER_NICKNAME_LIMIT = 9;
         static const std::size_t    CHANNEL_NAME_LIMIT = 128;
         static const std::size_t    CHANNEL_TOPIC_LIMIT = 256;
+        static const std::size_t    CHANNEL_DEFAULT_SUBSCRIBERS_LIMIT = 1024;
+        static const std::string    CHANNEL_DEFAULT_KEY;
+        static const std::string    CHANNEL_DEFAULT_MODES;
         static const std::string    C_BLACK;
         static const std::string    C_RED;
         static const std::string    C_GREEN;
