@@ -1,6 +1,7 @@
 #include <string>
 #include <climits>
 #include <iostream>
+#include <poll.h>
 #include "Utils.hpp"
 #include "Exception.hpp"
 #include "TestUnits.hpp"
@@ -12,6 +13,7 @@
 #include "Client.hpp"
 #include "ClientService.hpp"
 #include "BufferingService.hpp"
+#include "PollfdManager.hpp"
 
 void utilsTest(void);
 void passwordValidatorTest(void);
@@ -21,7 +23,7 @@ void channelServiceTest(void);
 void clientTest(void);
 void clientServiceTest(void);
 void bufferingServiceTest(void);
-
+void pollfdManagerTest(void);
 void RunUnitTests(void)
 {
     passwordValidatorTest();
@@ -32,6 +34,7 @@ void RunUnitTests(void)
     clientTest();
     clientServiceTest();
     bufferingServiceTest();
+    pollfdManagerTest();
 }
 
 
@@ -944,6 +947,150 @@ void bufferingServiceTest(void)
     TEST_CHECK(service.isBufferExhausted(42) == true, "{buffering} : oversized frame without delimiter");
 
     service.destroyBuffering(42);
+
+    TestUnits::end();
+}
+
+
+
+void pollfdManagerTest(void)
+{
+    TestUnits::begin("Test PollfdManager");
+
+    PollfdManager manager;
+
+    // =========================
+    // Initial state
+    // =========================
+
+    TEST_CHECK(manager.pollSize() == 0, "{pollmanager} : initially empty");
+    TEST_CHECK(manager.pollToWatch() == NULL, "{pollmanager} : poll pointer initially valid");
+
+    // =========================
+    // Add to watch list
+    // =========================
+
+    manager.addToWatchList(10);
+
+    TEST_CHECK(manager.pollSize() == 1, "{pollmanager} : add first descriptor");
+    TEST_CHECK(manager.pollToWatch()[0].fd == 10, "{pollmanager} : first descriptor value");
+
+    manager.addToWatchList(20);
+
+    TEST_CHECK(manager.pollSize() == 2, "{pollmanager} : add second descriptor");
+    TEST_CHECK(manager.pollToWatch()[1].fd == 20, "{pollmanager} : second descriptor value");
+
+    manager.addToWatchList(30);
+
+    TEST_CHECK(manager.pollSize() == 3, "{pollmanager} : add third descriptor");
+
+    // =========================
+    // Add to waiting list
+    // =========================
+
+    manager.addToWaitingList(40);
+
+    TEST_CHECK(manager.pollSize() == 3, "{pollmanager} : waiting descriptor not immediately watched");
+
+    // =========================
+    // Synchronize poll
+    // =========================
+
+    manager.syncPoll();
+
+    TEST_CHECK(manager.pollSize() == 4, "{pollmanager} : synchronize waiting list");
+    TEST_CHECK(manager.pollToWatch()[0].fd == 40, "{pollmanager} : waiting descriptor inserted first");
+    TEST_CHECK(manager.pollToWatch()[1].fd == 10, "{pollmanager} : original first descriptor preserved");
+    TEST_CHECK(manager.pollToWatch()[2].fd == 20, "{pollmanager} : original second descriptor preserved");
+    TEST_CHECK(manager.pollToWatch()[3].fd == 30, "{pollmanager} : original third descriptor preserved");
+
+    // =========================
+    // Ignore descriptor
+    // =========================
+
+    TEST_CHECK(manager.ignore(20) == true, "{pollmanager} : ignore existing descriptor");
+    TEST_CHECK(manager.pollToWatch()[2].fd == -1, "{pollmanager} : ignored descriptor marked as -1");
+
+    TEST_CHECK(manager.ignore(999) == false, "{pollmanager} : ignore nonexistent descriptor");
+
+    TEST_CHECK(manager.pollSize() == 4, "{pollmanager} : ignore does not immediately remove descriptor");
+
+    // =========================
+    // Synchronize after ignore
+    // =========================
+
+    manager.syncPoll();
+
+    TEST_CHECK(manager.pollSize() == 3, "{pollmanager} : synchronize removes ignored descriptor");
+    TEST_CHECK(manager.pollToWatch()[0].fd == 40, "{pollmanager} : waiting descriptor remains");
+    TEST_CHECK(manager.pollToWatch()[1].fd == 10, "{pollmanager} : first descriptor remains");
+    TEST_CHECK(manager.pollToWatch()[2].fd == 30, "{pollmanager} : third descriptor remains");
+
+    // =========================
+    // Remove events
+    // =========================
+
+    TEST_CHECK(manager.removeEvent(10, POLLIN) == true, "{pollmanager} : remove POLLIN event");
+    TEST_CHECK((manager.pollToWatch()[1].events & POLLIN) == 0, "{pollmanager} : POLLIN removed");
+
+    TEST_CHECK(manager.removeEvent(10, POLLOUT) == true, "{pollmanager} : remove POLLOUT event");
+    TEST_CHECK((manager.pollToWatch()[1].events & POLLOUT) == 0, "{pollmanager} : POLLOUT removed");
+
+    TEST_CHECK(manager.removeEvent(999, POLLIN) == false, "{pollmanager} : remove event from nonexistent descriptor");
+
+    // =========================
+    // Add events
+    // =========================
+
+    TEST_CHECK(manager.addEvent(10, POLLIN) == true, "{pollmanager} : add POLLIN event");
+    TEST_CHECK((manager.pollToWatch()[1].events & POLLIN) != 0, "{pollmanager} : POLLIN added");
+
+    TEST_CHECK(manager.addEvent(10, POLLOUT) == true, "{pollmanager} : add POLLOUT event");
+    TEST_CHECK((manager.pollToWatch()[1].events & POLLOUT) != 0, "{pollmanager} : POLLOUT added");
+
+    TEST_CHECK(manager.addEvent(999, POLLIN) == false, "{pollmanager} : add event to nonexistent descriptor");
+
+    // =========================
+    // Event independence
+    // =========================
+
+    TEST_CHECK(manager.addEvent(30, POLLIN) == true, "{pollmanager} : add event to another descriptor");
+
+    TEST_CHECK((manager.pollToWatch()[1].events & POLLIN) != 0, "{pollmanager} : first descriptor keeps POLLIN");
+    TEST_CHECK((manager.pollToWatch()[2].events & POLLIN) != 0, "{pollmanager} : third descriptor has independent POLLIN");
+
+    // =========================
+    // Ignore all remaining descriptors
+    // =========================
+
+    TEST_CHECK(manager.ignore(40) == true, "{pollmanager} : ignore waiting descriptor after synchronization");
+    TEST_CHECK(manager.ignore(10) == true, "{pollmanager} : ignore first descriptor");
+    TEST_CHECK(manager.ignore(30) == true, "{pollmanager} : ignore third descriptor");
+
+    manager.syncPoll();
+
+    TEST_CHECK(manager.pollSize() == 0, "{pollmanager} : all descriptors removed");
+
+    // =========================
+    // Empty synchronization
+    // =========================
+
+    manager.syncPoll();
+
+    TEST_CHECK(manager.pollSize() == 0, "{pollmanager} : synchronize empty lists");
+
+    // =========================
+    // Add after empty state
+    // =========================
+
+    manager.addToWaitingList(50);
+
+    TEST_CHECK(manager.pollSize() == 0, "{pollmanager} : waiting list remains separate");
+
+    manager.syncPoll();
+
+    TEST_CHECK(manager.pollSize() == 1, "{pollmanager} : add after empty state");
+    TEST_CHECK(manager.pollToWatch()[0].fd == 50, "{pollmanager} : correct descriptor after empty state");
 
     TestUnits::end();
 }
