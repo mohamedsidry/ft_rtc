@@ -59,7 +59,7 @@ std::size_t ChannelService::getChannelID(const std::string& name) const
         if (name == it->second->getChannelName())
             return it->first;
     }
-    return 0;
+    return 0; // since channelId start from 1,  0 means channel not found .
 }
 
 // Check if channel exists by name
@@ -77,13 +77,7 @@ bool ChannelService::hasChannel(const std::string& name) const
 // Check if channel exists by id
 bool ChannelService::hasChannel(std::size_t id) const
 {
-    std::map<std::size_t, Channel *>::const_iterator it;
-    for (it = channels.begin(); it != channels.end(); ++it)
-    {
-        if (it->first == id)
-            return true;
-    }
-    return false;
+    return channels.find(id) != channels.end();
 }
 
 
@@ -123,15 +117,21 @@ bool ChannelService::subscribe(std::size_t channelID, std::size_t clientID)
     return true;
 }
 
-
+// Unsubscribe all channels
 bool ChannelService::unSubscribeAll(std::size_t clientID)
 {
-    std::map<std::size_t, Channel *>::const_iterator it;
-    for (it = channels.begin(); it != channels.end(); it++)
+    std::vector<std::size_t> channelIDs;
+
+    for (std::map<std::size_t, Channel *>::const_iterator it = channels.begin();
+         it != channels.end(); ++it)
     {
-        if (isSubscribed(it->first, clientID) == true)
-            unSubscribe(it->first, clientID);
+        if (isSubscribed(it->first, clientID))
+            channelIDs.push_back(it->first);
     }
+
+    for (std::size_t i = 0; i < channelIDs.size(); ++i)
+        unSubscribe(channelIDs[i], clientID);
+
     return true;
 }
 
@@ -165,13 +165,14 @@ bool ChannelService::isSubscribed(std::size_t channelID, std::size_t clientID) c
 // Add a moderator
 bool ChannelService::addModerator(std::size_t channelID, std::size_t clientID)
 {
-    if (channels.find(channelID) == channels.end())
+    if (!hasChannel(channelID) || !isSubscribed(channelID, clientID))
         return false;
     std::vector<std::size_t>& mods = moderators[channelID];
     if (std::find(mods.begin(), mods.end(), clientID) != mods.end())
         return false;
-    Logger::getInstance().debug("{channel} : moderate successfuly");
+
     mods.push_back(clientID);
+    Logger::getInstance().debug("{channel} : moderator added successfully");
     return true;
 }
 
@@ -239,7 +240,46 @@ const std::map<std::size_t, Channel *>& ChannelService::getAllChannels(void) con
 
 const std::vector<std::size_t>& ChannelService::getAllSubscribers(std::size_t channelID) const
 {
-    std::map<std::size_t, std::vector<std::size_t> >::const_iterator  subs = subscribers.find(channelID);
-    return subs->second; 
+    std::map<std::size_t, std::vector<std::size_t> >::const_iterator subs = subscribers.find(channelID);
+    if (subs == subscribers.end())
+        throw Exception("{channelservice} : channel subscribers not found");
+    return subs->second;
+}
+
+
+bool ChannelService::hasSubscribers(std::size_t channelID) const
+{
+    std::map<std::size_t, std::vector<std::size_t> >::const_iterator it =
+        subscribers.find(channelID);
+
+    if (it == subscribers.end())
+        return false;
+
+    return !it->second.empty();
+}
+
+
+bool ChannelService::isModerator(std::size_t channelID, std::size_t clientID) const
+{
+    std::map<std::size_t, std::vector<std::size_t> >::const_iterator it =
+        moderators.find(channelID);
+
+    if (it == moderators.end())
+        return false;
+
+    const std::vector<std::size_t>& mods = it->second;
+
+    return std::find(mods.begin(), mods.end(), clientID) != mods.end();
+}
+
+bool ChannelService::hasModerator(std::size_t channelID) const
+{
+    std::map<std::size_t, std::vector<std::size_t> >::const_iterator it =
+        moderators.find(channelID);
+
+    if (it == moderators.end())
+        return false;
+
+    return !it->second.empty();
 }
 
