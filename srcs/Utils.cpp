@@ -128,3 +128,9 @@ bool Utils::endWith(const std::string& str, const std::string& suffix)
         return false;
     return str.compare(str.length() - suffix.length(), suffix.length(), suffix) == 0;
 }
+
+
+std::string Utils::WrapWith(const std::string& str, const std::string& edges)
+{
+    return edges + str + edges;
+}
