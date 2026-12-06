@@ -114,3 +114,17 @@ bool Utils::isNickSpecial(char c)
            c == '{' || c == '|' || c == '}';
 }
 
+
+bool Utils::startWith(const std::string& str, const std::string& prefix)
+{
+    if (str.length() < prefix.length())
+        return false;
+    return str.compare(0, prefix.length(), prefix) == 0;
+}
+
+bool Utils::endWith(const std::string& str, const std::string& suffix)
+{
+    if (str.length() < prefix.length())
+        return false;
+    return str.compare(str.length() - prefix.length(), prefix.length(), prefix) == 0;
+}

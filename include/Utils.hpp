@@ -13,6 +13,8 @@ class Utils
         static std::string  itoa(int number);
         static bool hasWhiteSpace(const std::string& str);
         static bool isNickSpecial(char c);
+        static bool startWith(const std::string& str, const std::string& prefix);
+        static bool endWith(const std::string& str, const std::string& suffix);
 
 
 };
