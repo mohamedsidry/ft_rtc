@@ -134,3 +134,8 @@ std::string Utils::WrapWith(const std::string& str, const std::string& edges)
 {
     return edges + str + edges;
 }
+
+static std::string WrapWith(const std::string& str, const std::string& prefix, const std::string& suffix)
+{
+    return prefix + str + suffix;
+}
