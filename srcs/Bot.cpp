@@ -1,4 +1,5 @@
 #include <cctype>
+#include <ctime>
 #include "Bot.hpp"
 #include "Logger.hpp"
 #include "MessagingService.hpp"
@@ -41,7 +42,7 @@ static bool parsePrivmsg(const std::string& frame, std::string& target, std::str
     if (end == std::string::npos)
         return false;
     
-    if (frame.substr(pos, end - pos) != "PRIVMSG") //extract the command
+    if (toUpper(frame.substr(pos, end - pos)) != "PRIVMSG") // incase the command is not PRIVMSG, we ignore it
         return false;
     
     pos = end;
@@ -62,6 +63,14 @@ static bool parsePrivmsg(const std::string& frame, std::string& target, std::str
     return true;
 }
 
+static std::string buildResponse(const std::string& nick, const std::string& message)
+{
+    return ":" + Config::getServerName()
+        + " PRIVMSG " + nick
+        + " :" + message
+        + Config::CRLF;
+}
+
 std::string Bot::respond(const std::string& frame, const std::string& nick)
 {
     std::string target;
@@ -77,15 +86,27 @@ std::string Bot::respond(const std::string& frame, const std::string& nick)
     {
         std::string response;
 
-        response = ":" + Config::getServerName()
-            + " PRIVMSG " + nick
-            + " :Hello, " + nick + "! How can I assist you today?"
-            + Config::CRLF;
+        response = buildResponse(nick, "Hello, " + nick + "! How can I assist you today?");
 
         return response;
     }
-    //to do: add more commands and responses here
-
+    else if (message == "!help")
+        return buildResponse(nick, "Available commands: !hello, !help, !time, !joke");
+    else if (message == "!time")
+    {
+        std::time_t now = std::time(NULL); //gets the current timestamp
+        std::string timeStr = std::ctime(&now); //converts it into a readable local date and time
+        if (!timeStr.empty())
+            timeStr.erase(timeStr.size() - 1); //removes the newline added by ctime()
+        std::string response;
+        response = buildResponse(nick, "Current server time is: " + timeStr);
+        return response;
+    }
+    else if (message == "!joke")
+    {
+        std::string joke = "Why do we prefer dark mode? because light attracts bugs!";
+        return (buildResponse(nick, joke));
+    }
     return "";
 }
 
