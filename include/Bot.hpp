@@ -15,6 +15,7 @@ class Bot
         static Bot&      getInstance(void);
         void welcome(std::size_t clientID);
         void goodbye(std::size_t clientID);
+        std::string respond(const std::string& frame, const std::string& nick);
         
 };
 

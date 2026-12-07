@@ -11,6 +11,8 @@
 #include "Config.hpp"
 #include "Messenger.hpp"
 #include "MessageParser.hpp"
+#include "Bot.hpp"
+#include "Client.hpp"
 
 EventHandler::EventHandler(const std::string& pass):
 serverPass(pass),
@@ -101,8 +103,6 @@ void EventHandler::disconnectHandler(std::size_t cfd)
     connectionController.disconnect(cfd);
 }
 
-
-
 void EventHandler::readHandler(std::size_t cfd)
 {
     char buffer[Config::BUFFER_DEFAULT_SIZE + 1];
@@ -120,30 +120,48 @@ void EventHandler::readHandler(std::size_t cfd)
         Logger::getInstance().warn("{event} : Failed to read data : " + std::string(strerror(errno)));
         return disconnectHandler(cfd);
     }
+
     buffer[bytes] = '\0';
     bufferingService.cachRecv(cfd, buffer);
+
     while (bufferingService.hasFrame(cfd) || bufferingService.isBufferExhausted(cfd))
     {
         if (bufferingService.isBufferExhausted(cfd))
         {
             Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
-            try {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
-            catch (const Exception& e){Logger::getInstance().warn(e.whats());}
+            try
+            {
+                Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);
+            }
+            catch (const Exception& e)
+            {
+                Logger::getInstance().warn(e.whats());
+            }
             disconnectHandler(cfd);
             return;
         }
+
         try
         {
             const std::string frame = bufferingService.getNextRFrame(cfd);
-            //TODO: Parse the raw message -> build Message Obj -> call messageDispatcher ->  Command Handlers -> messagingservice -> buffering service -> pollfdManager (POLLOUT) -> Messenger -> send .
-            //NOTE: parsing can have its own exception .
+
+            // TODO: Parse and dispatch the IRC command through the existing server
+            // command handlers.. client registration and command processing must 
+            //be handled before invoking the bot for registered clients
+
+            
             Message msg = MessageParser::parse(frame);
-        }catch(const Exception& e)
+
+        }
+        catch (const Exception& e)
         {
             Logger::getInstance().warn(e.whats());
         }
     }
 }
+
+
+
 
 
 void EventHandler::writeHandler(std::size_t cfd)
