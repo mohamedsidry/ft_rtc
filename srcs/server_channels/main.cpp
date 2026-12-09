@@ -3,7 +3,6 @@
 #include "Exception.hpp"
 #include "SignalHandler.hpp"
 #include "Logger.hpp"
-#include "Config.hpp"
 
 // #include <termios.h>
 // #include <unistd.h>
@@ -23,11 +22,10 @@
 int main(int argc, char **argv)
 {
     SignalHandler handler;
-    Config::setServerName(argv[0]);
     //disableCtrlCDisplay();
     if (argc != 3)
     {
-        Logger::getInstance().error(Config::ENVALID);
+        Logger::getInstance().error("Invalid arguments count.");
         return EXIT_FAILURE;
     }
     try
@@ -35,7 +33,7 @@ int main(int argc, char **argv)
         const std::string port = argv[1], password = argv[2];
         Server server(password);
         server.listen(port);
-        Logger::getInstance().echo(Config::SERVER_DOWN_MESSAGE);
+        Logger::getInstance().echo("SERVER IS SHUTTING DOWN ...");
     }
     catch (const Exception& e)
     {

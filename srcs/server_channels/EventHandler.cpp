@@ -10,13 +10,12 @@
 #include "Pollfd.hpp"
 #include "Config.hpp"
 #include "Messenger.hpp"
-#include "MessageParser.hpp"
 
 EventHandler::EventHandler(const std::string& pass):
 serverPass(pass),
 connectionController(connectionService, clientService, channelService, pollfdManager, bufferingService),
 messagingService(clientService, channelService, pollfdManager, bufferingService),
-chatController(clientService, channelService, messagingService, connectionController)
+chatController(clientService, channelService, messagingService, connectionController),disp(serverPass,clientService, channelService, messagingService)
 {}
 
 
@@ -96,7 +95,6 @@ void EventHandler::connectHandler(std::size_t sfd)
 
 void EventHandler::disconnectHandler(std::size_t cfd)
 {
-    // TODO : notify all channels that client it leaving before remove client and connection .
     chatController.announceQuitting(cfd);
     connectionController.disconnect(cfd);
 }
@@ -122,25 +120,25 @@ void EventHandler::readHandler(std::size_t cfd)
     }
     buffer[bytes] = '\0';
     bufferingService.cachRecv(cfd, buffer);
-    while (bufferingService.hasFrame(cfd) || bufferingService.isBufferExhausted(cfd))
+    if (bufferingService.isBufferExhausted(cfd))
     {
-        if (bufferingService.isBufferExhausted(cfd))
+        Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
+        try
+        {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
+        catch (const Exception& e)
+        {Logger::getInstance().warn(e.whats());}
+        disconnectHandler(cfd);
+        return;
+    }
+    while (bufferingService.hasFrame(cfd))
+    {
+        std::string buf = bufferingService.getNextRFrame(cfd);
+        t_message msg = parser::ParseLine(buf);
+        if (disp.execute(cfd, msg))
         {
-            Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
-            try {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
-            catch (const Exception& e){Logger::getInstance().warn(e.whats());}
+            writeHandler(cfd);
             disconnectHandler(cfd);
             return;
-        }
-        try
-        {
-            const std::string frame = bufferingService.getNextRFrame(cfd);
-            //TODO: Parse the raw message -> build Message Obj -> call messageDispatcher ->  Command Handlers -> messagingservice -> buffering service -> pollfdManager (POLLOUT) -> Messenger -> send .
-            //NOTE: parsing can have its own exception .
-            Message msg = MessageParser::parse(frame);
-        }catch(const Exception& e)
-        {
-            Logger::getInstance().warn(e.whats());
         }
     }
 }

@@ -22,6 +22,8 @@ class ClientService
         bool    hasClient(std::size_t fdid) const;
         const Client& getClientByID(std::size_t fdid) const;
         Client& getClientByID(std::size_t fdid);
+        bool isNickNameInUse(const std::string& nick, std::size_t excludeID) const;
+        bool getClientIDByNick(const std::string& nick, std::size_t& outID) const;
 };
 
 

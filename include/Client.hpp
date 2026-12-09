@@ -3,6 +3,10 @@
 
 
 #include <string>
+#include "ClientService.hpp"
+#include "Config.hpp"
+#include "Exception.hpp"
+#include <cctype>
 
 /**
  * @brief class represents a connected client

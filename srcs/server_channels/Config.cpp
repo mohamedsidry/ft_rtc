@@ -25,7 +25,7 @@ const std::string Config::BUFFER_EXHAUSTED_MESSAGE = "ERROR :Closing Link: Buffe
 
 // CHANNEL
 const std::string Config::CHANNEL_DEFAULT_KEY = "";
-const std::string Config::CHANNEL_DEFAULT_MODES = "it";
+const std::string Config::CHANNEL_DEFAULT_MODES = "t";
 
 //SERVER
 std::string Config::SERVER_NAME = "ircserv";

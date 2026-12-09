@@ -57,28 +57,3 @@ void Validator::validateChannelTopic(const std::string& topic)
         throw Exception("Too Long channel topic : " + topic);
 }
 
-
-void Validator::validateClientNickName(const std::string& nickname)
-{
-    if (nickname.empty())
-        throw Exception("{client} : nickname cannot be empty");
-
-    if (nickname.size() > Config::CLIENT_NICKNAME_LIMIT)
-        throw Exception("{client} : nickname exceeds 9 characters");
-
-    // First character: letter or special character
-    unsigned char first = static_cast<unsigned char>(nickname[0]);
-
-    if (!std::isalpha(first) && !Utils::isNickSpecial(nickname[0]))
-        throw Exception("{client} : invalid first character in nickname");
-
-    // Remaining characters: letters, digits, special characters or '-'
-    for (std::size_t i = 1; i < nickname.size(); ++i)
-    {
-        unsigned char c = static_cast<unsigned char>(nickname[i]);
-
-        if (!std::isalnum(c) && !Utils::isNickSpecial(nickname[i]) && nickname[i] != '-')
-            throw Exception("{client} : invalid character in nickname");
-    }
-}
-
