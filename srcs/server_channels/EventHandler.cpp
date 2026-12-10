@@ -10,15 +10,12 @@
 #include "Pollfd.hpp"
 #include "Config.hpp"
 #include "Messenger.hpp"
-#include "MessageParser.hpp"
-#include "Bot.hpp"
-#include "Client.hpp"
 
 EventHandler::EventHandler(const std::string& pass):
 serverPass(pass),
 connectionController(connectionService, clientService, channelService, pollfdManager, bufferingService),
 messagingService(clientService, channelService, pollfdManager, bufferingService),
-chatController(clientService, channelService, messagingService, connectionController)
+chatController(clientService, channelService, messagingService, connectionController),disp(serverPass,clientService, channelService, messagingService)
 {}
 
 
@@ -98,7 +95,6 @@ void EventHandler::connectHandler(std::size_t sfd)
 
 void EventHandler::disconnectHandler(std::size_t cfd)
 {
-    // TODO : notify all channels that client it leaving before remove client and connection .
     chatController.announceQuitting(cfd);
     connectionController.disconnect(cfd);
 }
@@ -123,11 +119,28 @@ void EventHandler::readHandler(std::size_t cfd)
 
     buffer[bytes] = '\0';
     bufferingService.cachRecv(cfd, buffer);
+<<<<<<< HEAD:srcs/EventHandler.cpp
 
     while (bufferingService.hasFrame(cfd) || bufferingService.isBufferExhausted(cfd))
+=======
+    if (bufferingService.isBufferExhausted(cfd))
+>>>>>>> origin/main:srcs/server_channels/EventHandler.cpp
     {
-        if (bufferingService.isBufferExhausted(cfd))
+        Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
+        try
+        {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
+        catch (const Exception& e)
+        {Logger::getInstance().warn(e.whats());}
+        disconnectHandler(cfd);
+        return;
+    }
+    while (bufferingService.hasFrame(cfd))
+    {
+        std::string buf = bufferingService.getNextRFrame(cfd);
+        t_message msg = parser::ParseLine(buf);
+        if (disp.execute(cfd, msg))
         {
+<<<<<<< HEAD:srcs/EventHandler.cpp
             Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
             try
             {
@@ -157,6 +170,12 @@ void EventHandler::readHandler(std::size_t cfd)
         {
             Logger::getInstance().warn(e.whats());
         }
+=======
+            writeHandler(cfd);
+            disconnectHandler(cfd);
+            return;
+        }
+>>>>>>> origin/main:srcs/server_channels/EventHandler.cpp
     }
 }
 

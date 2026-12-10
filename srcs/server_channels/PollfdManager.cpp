@@ -23,8 +23,9 @@ void PollfdManager::addToWatchList(std::size_t fd)
 
 struct pollfd * PollfdManager::pollToWatch(void)
 {
-    return watchList.empty() ? NULL : &watchList[0];
+    return watchList.data();
 }
+
 
 std::size_t PollfdManager::pollSize(void) const
 {

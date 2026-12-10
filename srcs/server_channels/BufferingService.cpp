@@ -51,22 +51,39 @@ bool BufferingService::hasFrame(std::size_t id) const
     std::map<std::size_t, std::string>::const_iterator it = inbuffs.find(id);
     if (it == inbuffs.end())
         return false;
-    return (it->second.find(Config::FRAME_DELIMITER) != std::string::npos);
+    return (it->second.find('\n') != std::string::npos);
 }
-
 
 std::string BufferingService::getNextRFrame(std::size_t id)
 {
     std::map<std::size_t, std::string>::iterator it = inbuffs.find(id);
     if (it == inbuffs.end())
         return "";
-    std::size_t offset = it->second.find(Config::FRAME_DELIMITER);
-    if (offset == std::string::npos)
-        return "";
-    std::string frame = it->second.substr(0, offset);
-    it->second.erase(0, offset + Config::FRAME_DELIMITER.length());
+    std::size_t offset = it->second.find('\n');
+    std::size_t lineEnd = (offset > 0 && it->second[offset - 1] == '\r') ? offset - 1 : offset;
+    std::string frame = it->second.substr(0, lineEnd);
+    it->second.erase(0, offset + 1);
     return frame;
 }
+
+bool BufferingService::isBufferExhausted(std::size_t id) const
+{
+    std::map<std::size_t, std::string>::const_iterator it = inbuffs.find(id);
+    if (it == inbuffs.end())
+        return false;
+    const std::string& buffer = it->second;
+
+    if (buffer.length() < Config::BUFFER_CACH_LIMIT)
+        return false;
+
+    std::size_t offset = buffer.find('\n');
+    if (offset == std::string::npos)
+        return true;
+    return offset > Config::BUFFER_CACH_LIMIT - 1;
+}
+
+
+
 
 
 bool BufferingService::destroyBuffering(std::size_t id)
@@ -81,24 +98,6 @@ bool BufferingService::destroyBuffering(std::size_t id)
 }
 
 
-bool BufferingService::isBufferExhausted(std::size_t id) const
-{
-    std::map<std::size_t, std::string>::const_iterator it = inbuffs.find(id);
-    if ( it == inbuffs.end())
-        return false;
-    const std::string& buffer = it->second;
-
-    if (buffer.length() <  Config::BUFFER_CACH_LIMIT)
-        return false;
-
-    std::size_t offset = buffer.find(Config::FRAME_DELIMITER);
-    if (offset == std::string::npos)
-            return true;
-    return offset > Config::BUFFER_CACH_LIMIT - Config::FRAME_DELIMITER.length();
-}
-
-
-
 bool BufferingService::hasCachToSend(std::size_t id) const
 {
     std::map<std::size_t, std::string>::const_iterator it = outbuffs.find(id);
@@ -108,10 +107,7 @@ bool BufferingService::hasCachToSend(std::size_t id) const
 }
 const std::string& BufferingService::pullCach(std::size_t id) const
 {
-    static const std::string empty;
     std::map<std::size_t, std::string>::const_iterator it = outbuffs.find(id);
-    if (it == outbuffs.end())
-        return empty;
     return it->second;
 }
 

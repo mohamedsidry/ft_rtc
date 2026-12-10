@@ -16,13 +16,10 @@ ClientService::~ClientService()
 }
 
 
-bool ClientService::addClient(std::size_t fdid, const std::string& addr)
+bool    ClientService::addClient(std::size_t fdid, const std::string& addr)
 {
-    if (hasClient(fdid))
-        return false;
-
     clients[fdid] = new Client(addr);
-    return true;
+    return hasClient(fdid);
 }
 
 bool    ClientService::removeClient(std::size_t fdid)
@@ -68,3 +65,43 @@ Client& ClientService::getClientByID(std::size_t id)
     return *client;
 }
 
+static bool equalsIgnoreCase(const std::string& a, const std::string& b)
+{
+    if (a.length() != b.length())
+        return false;
+    size_t i = 0;
+    while(i < a.size())
+    {
+        if(std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i])))
+            return false;
+        i++;
+    }
+    return true;
+}
+
+bool ClientService::isNickNameInUse(const std::string& nick, std::size_t excludeID) const
+{
+    for (std::map<std::size_t, Client *>::const_iterator it = clients.begin(); it != clients.end(); ++it)
+    {
+        if (it->first == excludeID || it->second == NULL)
+            continue;
+        if (!it->second->getNickName().empty() && equalsIgnoreCase(it->second->getNickName(), nick))
+            return true;
+    }
+    return false;
+}
+
+bool ClientService::getClientIDByNick(const std::string& nick, std::size_t& outID)const
+{
+    for (std::map<std::size_t, Client *>::const_iterator it = clients.begin(); it != clients.end(); ++it)
+    {
+        if (it->second == NULL || !it->second->isRegistered())
+            continue;
+        if (equalsIgnoreCase(it->second->getNickName() , nick))
+        {
+            outID = it->first;
+            return true;
+        }
+    }
+    return false;
+}
