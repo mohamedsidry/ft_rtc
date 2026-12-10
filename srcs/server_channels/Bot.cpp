@@ -12,7 +12,7 @@ Bot::Bot()
 
 static std::string buildResponse(const std::string& nick, const std::string& message)
 {
-    return ":" + Config::getServerName()
+    return ":" + Config::BOT_NAME + "!bot@" + Config::getServerName()
         + " PRIVMSG " + nick
         + " :" + message
         + Config::CRLF;
