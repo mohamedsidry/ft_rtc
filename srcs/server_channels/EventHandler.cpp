@@ -119,69 +119,35 @@ void EventHandler::readHandler(std::size_t cfd)
 
     buffer[bytes] = '\0';
     bufferingService.cachRecv(cfd, buffer);
-<<<<<<< HEAD:srcs/EventHandler.cpp
 
-    while (bufferingService.hasFrame(cfd) || bufferingService.isBufferExhausted(cfd))
-=======
     if (bufferingService.isBufferExhausted(cfd))
->>>>>>> origin/main:srcs/server_channels/EventHandler.cpp
     {
         Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
         try
-        {Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);}
-        catch (const Exception& e)
-        {Logger::getInstance().warn(e.whats());}
-        disconnectHandler(cfd);
-        return;
-    }
-    while (bufferingService.hasFrame(cfd))
-    {
-        std::string buf = bufferingService.getNextRFrame(cfd);
-        t_message msg = parser::ParseLine(buf);
-        if (disp.execute(cfd, msg))
         {
-<<<<<<< HEAD:srcs/EventHandler.cpp
-            Logger::getInstance().debug("{buffer} : client tring to exhauste buffer.");
-            try
-            {
-                Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);
-            }
-            catch (const Exception& e)
-            {
-                Logger::getInstance().warn(e.whats());
-            }
-            disconnectHandler(cfd);
-            return;
-        }
-
-        try
-        {
-            const std::string frame = bufferingService.getNextRFrame(cfd);
-
-            // TODO: Parse and dispatch the IRC command through the existing server
-            // command handlers.. client registration and command processing must 
-            //be handled before invoking the bot for registered clients
-
-            
-            Message msg = MessageParser::parse(frame);
-
+            Messenger::getInstance().sendMessage(cfd, Config::BUFFER_EXHAUSTED_MESSAGE);
         }
         catch (const Exception& e)
         {
             Logger::getInstance().warn(e.whats());
         }
-=======
+        disconnectHandler(cfd);
+        return;
+    }
+
+    while (bufferingService.hasFrame(cfd))
+    {
+        std::string buf = bufferingService.getNextRFrame(cfd);
+        t_message msg = parser::ParseLine(buf);
+
+        if (disp.execute(cfd, msg))
+        {
             writeHandler(cfd);
             disconnectHandler(cfd);
             return;
         }
->>>>>>> origin/main:srcs/server_channels/EventHandler.cpp
     }
 }
-
-
-
-
 
 void EventHandler::writeHandler(std::size_t cfd)
 {

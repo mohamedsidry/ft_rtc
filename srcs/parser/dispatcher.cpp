@@ -1,4 +1,5 @@
 #include "Dispatch.hpp"
+#include "Bot.hpp"
 
 Dispatch::Dispatch(const std::string &pass, ClientService &clients, ChannelService &channels, MessagingService &messaging) : serverPass(pass), clientService(clients), channelService(channels), messagingService(messaging)
 {
@@ -258,10 +259,28 @@ void Dispatch::sendToTarget(std::size_t clientID, const t_message &msg, bool isN
     }
 }
 
+static std::string toUpper(const std::string& str)
+{
+    std::string result = str;
 
+    for (std::size_t i = 0; i < result.size(); ++i)
+        result[i] = std::toupper(static_cast<unsigned char>(result[i]));
+
+    return result;
+}
 
 void Dispatch::HandlePrivmsg(std::size_t clientID, const t_message &msg)
 {
+    if (!msg.param.empty() && toUpper(msg.param[0]) == toUpper(Config::BOT_NAME))
+    {
+        Client& client = clientService.getClientByID(clientID);
+        std::string nick = client.getNickName();
+
+        std::string response = Bot::getInstance().respond(msg.trail, nick);
+        messagingService.notify(clientID, clientID, response);
+
+        return;
+    }
     sendToTarget(clientID, msg, false);
 }
 

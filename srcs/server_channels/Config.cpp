@@ -15,7 +15,7 @@ const std::string Config::FRAME_DELIMITER = "\r\n";
 const std::string Config::CRLF = "\r\n";
 
 // BOT
-const std::string Config::BOT_NAME = "BOT-3334";
+const std::string Config::BOT_NAME = "BOT";
 const std::string Config::WELCOME_MESSAGE = "Welcome we are happy to have you here." + Config::CRLF;
 const std::string Config::GOODBYE_MESSAGE = "Goodbye it was a pleasure to have you here." + Config::CRLF;
 
