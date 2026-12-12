@@ -6,6 +6,7 @@
 class Utils
 {
     public:
+        static std::string toUpper(const std::string& str);
         static bool isAllWhitespace(const std::string& str);
         static bool isAllDigits(const std::string& str);
         static bool isWithinPortRange(const std::string& str, std::size_t  max);

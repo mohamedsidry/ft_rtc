@@ -80,6 +80,6 @@ void Server::initServer(void)
     }
     status = LISTENING;
     Logger::getInstance().debug("{server} : listen successfuly.");
-    Logger::getInstance().echo("SERVER IS LISTENING ON PORT {" + Utils::itoa(port) + "}");
+    Logger::getInstance().echo(Config::SERVER_UP_MESSAGE + Utils::WrapWith(Utils::itoa(port), "{", "}"));
 }
 

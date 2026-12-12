@@ -4,7 +4,7 @@
 #include <iostream>
 #include "ChannelService.hpp"
 #include "MessagingService.hpp"
-#include "parser.hpp"
+#include "Parser.hpp"
 #include "Client.hpp"
 #include "ClientService.hpp"
 #include "Utils.hpp"

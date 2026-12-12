@@ -116,9 +116,9 @@ void Dispatch::HandleNick(std::size_t clientID, const t_message &msg)
     {
         client.setNickName(msg.param[0]);
     }
-    catch(...)
+    catch(const Exception &e)
     {
-        messagingService.notify(clientID,clientID,":ircserv 432 " + target + " " + msg.param[0] + " :Erroneous nickname\r\n");
+        messagingService.notify(clientID,clientID,":ircserv 432 " + target + " " + msg.param[0] + " " + e.whats() + Config::CRLF);
         return;
     }
     if(client.isRegistered())

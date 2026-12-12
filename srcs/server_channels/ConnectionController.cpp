@@ -71,5 +71,5 @@ void ConnectionController::disconnect(std::size_t cfd)
     if (bufferingService.destroyBuffering(cfd))
         Logger::getInstance().debug("{disconnection} : buffer memory has been destroyed.");
     if (pollfdManager.ignore(cfd))
-        Logger::getInstance().info("{disconnection} : pollfd removed.");
+        Logger::getInstance().debug("{disconnection} : pollfd removed.");
 }

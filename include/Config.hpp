@@ -22,7 +22,7 @@ class Config
         ~Config();
         static std::string          SERVER_NAME;
     public:
-        static const enum Level     LOG_LEVEL = DEBUG;
+        static const enum Level     LOG_LEVEL = INFO;
         static const std::string    FRAME_DELIMITER;
         static const std::size_t    MAX_PORT_RANGE = 65535;
         static const std::size_t    BUFFER_DEFAULT_SIZE = 512;

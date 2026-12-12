@@ -139,3 +139,13 @@ std::string Utils::WrapWith(const std::string& str, const std::string& prefix, c
 {
     return prefix + str + suffix;
 }
+
+std::string Utils::toUpper(const std::string& str)
+{
+    std::string result = str;
+
+    for (std::string::size_type i = 0; i < result.length(); ++i)
+        result[i] = std::toupper(static_cast<unsigned char>(result[i]));
+
+    return result;
+}

@@ -37,7 +37,7 @@ HPP =	include/Config.hpp \
 		include/Messenger.hpp \
 		include/ChatController.hpp \
 		include/Bot.hpp \
-		include/parser.hpp \
+		include/Parser.hpp \
 		include/Dispatch.hpp
 
 MAIN =	srcs/server_channels/main.cpp \
@@ -64,8 +64,8 @@ MAIN =	srcs/server_channels/main.cpp \
 		srcs/server_channels/Bot.cpp \
 		srcs/server_channels/Messenger.cpp \
 		srcs/server_channels/ChatController.cpp \
-		srcs/parser/parser.cpp \
-		srcs/parser/dispatcher.cpp \
+		srcs/parser/Parser.cpp \
+		srcs/parser/Dispatcher.cpp \
 		srcs/parser/Modes.cpp
 
 SRCS = $(MAIN)
@@ -91,7 +91,7 @@ fclean: clean
 	@printf "$(YELLOW) remove :  $(PURPLE)%s$(RESET)\n" $(OBJS)
 	@rm -fr $(NAME)
 
-PARAMS = 3334 wu-tang-1337
+PARAMS = 3334 0000
 
 run : $(NAME)
 	@printf "$(YELLOW) RUNNING :  $(PURPLE)./%s$(RESET)\n" $<

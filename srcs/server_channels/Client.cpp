@@ -1,4 +1,5 @@
 #include "Client.hpp"
+#include "Utils.hpp"
 
 
 Client::Client(const std::string& hostname):
@@ -44,6 +45,8 @@ void Client::validateNickName(const std::string& nick) const
 {
     if (nick.empty() || nick.length() > Config::USER_NICKNAME_LIMIT)
         throw Exception("Nickname is too long!");
+    if(Utils::toUpper(nick) == Config::BOT_NAME)
+        throw Exception("This nickname is alredy reserved for the BOT");
     if (!std::isalpha(static_cast<unsigned char>(nick[0])) && !isSpecialChar(nick[0]))
         throw Exception("Erroneous nickname");
     for (size_t i = 1; i < nick.length(); i++)

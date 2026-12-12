@@ -10,7 +10,7 @@ SignalHandler::SignalHandler()
 {
     signal(SIGINT, sigint);
     signal(SIGQUIT, sigquit);
-    signal(SIGPIPE, sigpip);
+    signal(SIGPIPE, SIG_IGN);
 }
 
 SignalHandler::~SignalHandler()
@@ -32,9 +32,9 @@ void SignalHandler::sigquit(int sig)
     isSignaled = true;
 }
 
-void SignalHandler::sigpip(int sig)
-{
-    Logger::getInstance().debug("'SIGPIPE' signal received !");
-    (void)sig;
-    isSignaled = true;
-}
+// void SignalHandler::sigpip(int sig)
+// {
+//     Logger::getInstance().debug("'SIGPIPE' signal received !");
+//     (void)sig;
+//     isSignaled = true;
+// }

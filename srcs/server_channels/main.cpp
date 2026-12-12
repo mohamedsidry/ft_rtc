@@ -33,7 +33,7 @@ int main(int argc, char **argv)
         const std::string port = argv[1], password = argv[2];
         Server server(password);
         server.listen(port);
-        Logger::getInstance().echo("SERVER IS SHUTTING DOWN ...");
+        Logger::getInstance().echo(Config::SERVER_DOWN_MESSAGE);
     }
     catch (const Exception& e)
     {
