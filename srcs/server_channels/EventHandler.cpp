@@ -95,6 +95,7 @@ void EventHandler::connectHandler(std::size_t sfd)
 
 void EventHandler::disconnectHandler(std::size_t cfd)
 {
+    Logger::getInstance().info("{disconnection} : client has quit");
     chatController.announceQuitting(cfd);
     connectionController.disconnect(cfd);
 }

@@ -10,6 +10,7 @@
 #include "Utils.hpp"
 #include "Channel.hpp"
 #include "ChannelService.hpp"
+#include "Logger.hpp"
 #include <string>
 #include <map>
 #include <vector>

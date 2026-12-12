@@ -197,6 +197,7 @@ void Dispatch::HandleQuit(std::size_t clientID, const t_message &msg)
     if(client.isRegistered())
         messagingService.broadcast(clientID,":" + client.getNickName() + "!" + client.getUserName() + "@" + client.getHostName() + " QUIT :" + reason + "\r\n");
     messagingService.notify(clientID,clientID,"ERROR :Closing Link: " + client.getHostName() + " (" + reason + ")\r\n");
+    Logger::getInstance().info("{disconnection} : client has disconnected");
     _disconnectClient = true;
 }
 
